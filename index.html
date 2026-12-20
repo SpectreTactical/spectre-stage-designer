@@ -463,30 +463,30 @@ var APP_VERSION = "Version 2.0"; /* display label only – the storage SCHEMA st
 var RULEBOOK_EDITION = "2027-3rd";
 /* Printed footer page numbers of the current rulebook. Update this table when the edition changes. */
 var RULE_PAGES = {
-  authority: "13", safety: "14", ch1: "15",
-  pistol: "17-21", pistolOverview: "17", jmb: "21",
-  revolver: "22-24", revolverMin: "22", revolverClasses: "23-24",
-  shotgun: "25-28", shotgunCap: "26-27",
-  modern: "29-31", legacy: "32-34", pcc: "35-36",
-  precision: "37-40", precisionOverview: "37",
-  calibre: "41", appendixA: "87",
-  steelSafety: "42", shotgunDesign: "42",
-  cq: "44-46", cqDist: "44", cqCover: "45",
-  db: "46-48", dbDist: "46", dbWalk: "47",
-  qs: "48-49", qsDist: "48", qsWalk: "49",
-  bl: "50-51", blDist: "50", blCover: "51",
-  lr: "52-53", lrDist: "52", lrCover: "53",
-  transitions: "54-56", transGeneral: "54", transRunDry: "54-55", transDump: "55", transClub: "56",
-  scoringModels: "57", parPositive: "57-58", par: "58",
-  hits: "58-59", zones: "59",
-  fallingSteel: "60", fallingSteelRule: "60-61", fallingCal: "61",
-  hangingSteel: "61", shotgunScore: "61-62", shotgunScore2: "62",
-  cover: "63-64", scoreCalc: "65", dnf: "65",
-  lrScore: "66-67", lrHit: "66", lrPar: "67",
-  procedural: "68", penalties: "68-69", noshoot: "69", penaltyBrief: "69",
-  sameGun: "70", unsafe: "73-74", drop: "74", ranking: "76",
-  lgStart: "80", safeAngle: "81", transSafety: "82", ammoProhibit: "83",
-  spectators: "85", appendixB1: "88", appendixB3: "89"
+  authority: "12", safety: "13", ch1: "14",
+  pistol: "15-19", pistolOverview: "15-16", jmb: "18-19",
+  revolver: "19-21", revolverMin: "20-21", revolverClasses: "19-21",
+  shotgun: "21-24", shotgunCap: "22",
+  modern: "24-26", legacy: "26-28", pcc: "28-29",
+  precision: "29-32", precisionOverview: "29-30",
+  calibre: "33", appendixA: "71",
+  steelSafety: "34", shotgunDesign: "34",
+  cq: "35-37", cqDist: "35-36", cqCover: "36",
+  db: "37-38", dbDist: "37", dbWalk: "38",
+  qs: "38-40", qsDist: "39", qsWalk: "39",
+  bl: "40-41", blDist: "40", blCover: "41",
+  lr: "41-43", lrDist: "42", lrCover: "42",
+  transitions: "43-45", transGeneral: "43", transRunDry: "43-44", transDump: "44", transClub: "45",
+  scoringModels: "46", parPositive: "46-47", par: "46-47",
+  hits: "47-48", zones: "47-48",
+  fallingSteel: "48", fallingSteelRule: "48-49", fallingCal: "49",
+  hangingSteel: "49", shotgunScore: "49-50", shotgunScore2: "50",
+  cover: "51-52", scoreCalc: "52-53", dnf: "53",
+  lrScore: "53-54", lrHit: "53-54", lrPar: "54",
+  procedural: "55", penalties: "55-56", noshoot: "55-56", penaltyBrief: "56",
+  sameGun: "57", unsafe: "59-60", drop: "60", ranking: "61-62",
+  lgStart: "65", safeAngle: "65", transSafety: "66", ammoProhibit: "67",
+  spectators: "70", appendixB1: "72", appendixB3: "73"
 };
 function rp(k){ return "p." + RULE_PAGES[k]; }
 function cite(sec, k){ return sec + ", " + rp(k); }
@@ -1066,7 +1066,7 @@ function runChecks(st, S){
   });
   var ns = noShoots(st);
   if(ns.length) add("info", "NOSHOOT", ns.length + " no-shoot / hostage target(s): " + ns.map(function(x){ return x.text; }).join("; ") + ". Each hit is +7 s / −7 points, scored independently. For shotguns, each pellet on a no-shoot / hostage is one hit, with no maximum.", "§4.4.3, " + rp("noshoot") + "; §4.2.2.3, " + rp("shotgunScore2"), ns.map(function(x){ return x.id; }));
-  if(ns.length && !(st.penalties || {}).noshoot) add("error", "NOSHOOT_PEN", "The stage has " + ns.length + " no-shoot / hostage target(s), but the no-shoot penalty is not briefed. Penalties not briefed cannot be applied retroactively.", "§4.4.3, " + rp("noshoot") + "; §4.4.4, " + rp("noshoot"), ns.map(function(x){ return x.id; }));
+  if(ns.length && !(st.penalties || {}).noshoot) add("error", "NOSHOOT_PEN", "The stage has " + ns.length + " no-shoot / hostage target(s), but the no-shoot penalty is not briefed. Penalties not briefed cannot be applied retroactively.", "§4.4.3, " + rp("noshoot") + "; §4.4.4, " + rp("penaltyBrief"), ns.map(function(x){ return x.id; }));
   var steel = targets.filter(isSteel);
   if(steel.length) add("info", "STEEL_RULE", "Steel on this stage: the MD must confirm firearm and class, calibre category, distance and target construction before steel is engaged. Falling steel must drop reliably to 9×19 mm 124 gr at about 1000 fps. When in doubt, steel must not be engaged.", "Steel Target Safety Rule, " + rp("steelSafety") + "; §4.2.2.1, " + rp("fallingSteelRule"), steel.map(function(t){ return t.id; }));
   var fall = targets.filter(function(t){ return t.type === "steel_fall" || t.type === "popper"; });
@@ -1147,7 +1147,7 @@ function runChecks(st, S){
     add("info", "VTAC_PORT", p.label + " shoots through V-Tac " + (v.label || "barricade") + (p.vtacPort ? " (" + p.vtacPort + ")" : "") + ": brief the port; firing from the wrong position where positions are defined is a procedural penalty.", "§4.4.2, " + rp("procedural"), [p.id, v.id]); });
   /* ---- penalties ---- */
   var P = st.penalties || {};
-  if(!P.procedural && !P.noshoot && !String(P.other || "").trim()) add("warn", "NO_PENALTIES", "No penalties are briefed. Penalties not clearly briefed cannot be applied retroactively.", "§4.4.4, " + rp("noshoot"));
+  if(!P.procedural && !P.noshoot && !String(P.other || "").trim()) add("warn", "NO_PENALTIES", "No penalties are briefed. Penalties not clearly briefed cannot be applied retroactively.", "§4.4.4, " + rp("penaltyBrief"));
 
   /* ---- division: scoring, par, cover, walkthrough ---- */
   if(st.scoring !== div.model) add("info", "MODEL_ADAPT", "Scoring model (" + MODELS[st.scoring].n + ") differs from the " + st.division + " default (" + MODELS[div.model].n + "). Brief the adapted methodology before the COF.", "§4.1.3, " + rp("scoringModels"));
@@ -2356,9 +2356,9 @@ function overviewPage(n, N){
   if(trSt.length) li.push("<b>Firearm transitions</b> on " + listNos(trSt) + ": only by the briefed method (page " + RULES_PAGE + "). <b>Transitioning with a loaded long gun is a DQ</b> (§3.6.2, " + rp("transGeneral") + ").");
   if(state.stages.some(function(s){ return s.firearms.length > 1; })) li.push("<b>Same firearm:</b> the same firearm and sighting system are used for all COFs of a match; in a multi-gun match this applies separately to each firearm type (§4.5, " + rp("sameGun") + ").");
   li.push("<b>Authority:</b> the MD has final authority over COF design and briefing, firearm suitability and scoring interpretation (" + rp("authority") + "). Host-range rules and Range Officer (RO) instructions take precedence. Safety outranks everything else (" + rp("safety") + ").");
-  li.push("<b>Penalty briefing:</b> the MD must brief which penalties apply before the COF. Penalties that were not clearly briefed cannot be applied retroactively (§4.4.4, " + rp("noshoot") + "). Read the <b>Match Director notes</b> on each stage page before the match.");
+  li.push("<b>Penalty briefing:</b> the MD must brief which penalties apply before the COF. Penalties that were not clearly briefed cannot be applied retroactively (§4.4.4, " + rp("penaltyBrief") + "). Read the <b>Match Director notes</b> on each stage page before the match.");
   li.push("<b>Spectators and observers</b> remain behind the marked spectator line, obey RO instructions, do not handle firearms or coach during a COF, do not interfere with competitors or officials, and wear eye and ear protection (§6.7, " + rp("spectators") + ").");
-  li.push("<b>Did Not Finish:</b> a competitor who starts but does not complete a timer COF is DNF for that COF, receives no score, and is not ranked in the overall or combined results. Completed COFs still stand. Par Time expiry and DQ are scored separately (§4.2.5, " + rp("scoreCalc") + "; §4.7.5, " + rp("ranking") + ").");
+  li.push("<b>Did Not Finish:</b> a competitor who starts but does not complete a timer COF is DNF for that COF, receives no score, and is not ranked in the overall or combined results. Completed COFs still stand. Par Time expiry and DQ are scored separately (§4.2.5, " + rp("dnf") + "; §4.7.5, " + rp("ranking") + ").");
   h += '<h4>Common conditions (all stages)</h4><ul>' + li.map(function(x){ return "<li>" + x + "</li>"; }).join("") + '</ul>';
   /* key */
   var key = [["ipsc","IPSC target"],["idpa","IDPA target"],["bh","Body-and-head target"],["qit","FBI QIT-99 – scored per qualification standard"],["steel_fall","Falling steel plate"],["steel_hang","Hanging steel"],["popper","Popper"],["steel_torso","Steel torso plate (multi-hit)"],["sp","Shooting position (SP)"],["cone","Cone (shooting position)"],["barrel","Dump barrel (transition)"],["start","Start position"],["cbarrel","Barrel (blue) – single, ≈0.9 m, low cover"]];
@@ -2428,7 +2428,7 @@ function scoringPage(n, N){
       '<tr><td>No-shoot / hostage (§4.4.3, ' + rp("noshoot") + ')</td>' + R.v("+7 s per hit", "−7 pts per hit") + '<td>Hits do not cancel valid hits. Shotgun: each pellet is one hit, no maximum</td></tr>' +
       '<tr><td>Unsafe handling (§4.6, ' + rp("unsafe") + ')</td>' + cols.map(function(){ return "<td><b>Disqualification</b></td>"; }).join("") + '<td>E.g. dropping a loaded firearm, or an unloaded one during a COF; finger in the trigger guard while reloading or moving; transitioning with a loaded long gun (§3.6.2, ' + rp("transGeneral") + ')</td></tr>';
     if(state.stages.some(function(s){ return s.cover; })) h += '<tr><td>Use of cover bonus, per use (§4.2.3, ' + rp("cover") + ')</td>' + R.v("−1 s imperfect / −2 s good", "+3 imperfect / +6 good") + '<td>No use of cover: no bonus. RO rates each discrete use of cover</td></tr>';
-    h += '</tbody></table><p>Penalties consist of procedural penalties (§4.4.1). They carry a presumption of good faith and the benefit of reasonable doubt. Penalties that were not briefed cannot be applied retroactively (§4.4.4, ' + rp("noshoot") + ').</p>';
+    h += '</tbody></table><p>Penalties consist of procedural penalties (§4.4.1). They carry a presumption of good faith and the benefit of reasonable doubt. Penalties that were not briefed cannot be applied retroactively (§4.4.4, ' + rp("penaltyBrief") + ').</p>';
   }
   h += '<p class="muted">Longer scoring notes, shotgun scoring, transitions, DNF, match results and ranking: page ' + RULES_PAGE + '.</p>';
   return h + footer(n, N) + '</div>';
@@ -2438,7 +2438,7 @@ function rulesNotesPage(n, N){
   var h = '<div class="page" data-page="rules" data-label="the rules notes page"><div class="sbar"><b>RULES NOTES - ALL STAGES</b><span>SCORING DETAIL · TRANSITIONS · RESULTS</span></div>';
   h += '<p>This page holds the longer scoring notes so each stage page and the scoring tables stay on one A4 sheet. Scoring values are on page ' + SCORING_PAGE + '.</p>';
   if(state.stages.some(function(s){ return s.engagements.some(function(e){ return e.firearm === "shotgun"; }); })) h += shotgunRules();
-  h += '<h4>Did Not Finish (§4.2.5, ' + rp("scoreCalc") + ')</h4><p>A competitor who starts but does not complete a timer COF is DNF for that COF, receives no score, and is not ranked in the overall or combined results. Completed COFs still stand. This does not apply to Par Time expiry or disqualification.</p>';
+  h += '<h4>Did Not Finish (§4.2.5, ' + rp("dnf") + ')</h4><p>A competitor who starts but does not complete a timer COF is DNF for that COF, receives no score, and is not ranked in the overall or combined results. Completed COFs still stand. This does not apply to Par Time expiry or disqualification.</p>';
   h += '<h4>Match results (§4.7, ' + rp("ranking") + ')</h4><p>All COFs in a ranked match use the same scoring model. The match total is the sum of every COF score (lowest wins on Negative; highest on Positive). Multi-gun matches also publish a Handgun ranking from handgun-only COFs. Class rankings are published only for classes with three or more ranked competitors. Ties: most Hit Zone hits, otherwise shared rank. DNF on any counted COF is not ranked in that result.</p>';
   var used = {}; state.stages.forEach(function(s){ s.transitions.forEach(function(t){ if(METHODS[t.method]) (used[t.method] = used[t.method] || []).push(stageNo(s)); }); });
   var ms = METHOD_ORDER.filter(function(m){ return used[m]; });
