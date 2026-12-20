@@ -452,7 +452,7 @@ body.maxmap .maxbar{left:36px;top:36px}
 var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
 "use strict";
 /* ================= Spectre Stage Designer – Version 1.0 =================
-   Rules: Spectre Tactical Shooting – Rules, Classes and Divisions, 2nd Edition (2026).
+   Rules: Spectre Tactical Shooting – Rules, Classes and Divisions, Third Edition (Effective 2027).
    "p." = the rulebook's printed footer page number.                                   */
 var KEY = "spectreStageDesigner.v1";
 var UI_KEY = "spectreStageDesigner.ui";
@@ -462,13 +462,13 @@ var APP_ID = "spectre-stage-designer";
 var APP_VERSION = "Version 1.0"; /* display label only – the storage SCHEMA stays 2 */
 
 var GROUPS = {
-  pistol:   { n: "Pistols",   ref: "§1.1, p.18-22" },
-  revolver: { n: "Revolvers", ref: "§1.2, p.23-25" },
-  shotgun:  { n: "Shotguns",  ref: "§1.3, p.26-29" },
-  modern:   { n: "Modern service rifles / carbines", ref: "§1.4, p.30-33" },
-  legacy:   { n: "Legacy service rifles / carbines", ref: "§1.5, p.34-37" },
-  pcc:      { n: "Pistol-calibre carbines", ref: "§1.6, p.38-39" },
-  precision:{ n: "Precision rifles / carbines", ref: "§1.7, p.40-43" }
+  pistol:   { n: "Pistols",   ref: "§1.1, p.17-21" },
+  revolver: { n: "Revolvers", ref: "§1.2, p.22-24" },
+  shotgun:  { n: "Shotguns",  ref: "§1.3, p.25-28" },
+  modern:   { n: "Modern service rifles / carbines", ref: "§1.4, p.29-31" },
+  legacy:   { n: "Legacy service rifles / carbines", ref: "§1.5, p.32-34" },
+  pcc:      { n: "Pistol-calibre carbines", ref: "§1.6, p.35-36" },
+  precision:{ n: "Precision rifles / carbines", ref: "§1.7, p.37-40" }
 };
 var CLASSES = [
   ["SSP","Standard Service Pistol","pistol"],["ESP","Enhanced Service Pistol","pistol"],["SCP","Standard Compact Pistol","pistol"],
@@ -476,7 +476,7 @@ var CLASSES = [
   ["JMB","1911 John Moses Browning","pistol"],
   ["SRR","Standard Service Revolver","revolver"],["ERR","Enhanced Service Revolver","revolver"],["SCR","Standard Compact Revolver","revolver"],["ECR","Enhanced Compact Revolver","revolver"],
   ["SMS","Standard Manual-Action Shotgun","shotgun"],["EMS","Enhanced Manual-Action Shotgun","shotgun"],["SSS","Standard Self-Loading Shotgun","shotgun"],["ESS","Enhanced Self-Loading Shotgun","shotgun"],
-  ["MSR","Standard Modern Service Rifle","modern"],["ESR","Enhanced Modern Service Rifle","modern"],["MSC","Standard Modern Service Carbine","modern"],["ESC","Enhanced Modern Service Carbine","modern"],["MCC","Modern Compact Carbine","modern"],
+  ["SMR","Standard Modern Service Rifle","modern"],["EMR","Enhanced Modern Service Rifle","modern"],["SMC","Standard Modern Service Carbine","modern"],["EMC","Enhanced Modern Service Carbine","modern"],["MCC","Modern Compact Carbine","modern"],
   ["SLR","Standard Legacy Service Rifle","legacy"],["ELR","Enhanced Legacy Service Rifle","legacy"],["SLC","Standard Legacy Service Carbine","legacy"],["ELC","Enhanced Legacy Service Carbine","legacy"],["LCC","Legacy Compact Carbine","legacy"],
   ["SPC","Standard Pistol-Calibre Carbine","pcc"],["EPC","Enhanced Pistol-Calibre Carbine","pcc"],
   ["LRR","Long-Range Rifle","precision"],["DMR","Designated Marksman Rifle / Carbine","precision"],["SR","Scout Rifle","precision"]
@@ -493,16 +493,16 @@ var FIREARMS = {
 var FA_ORDER = ["handgun","shotgun","rifle","pcc","precision"];
 
 var DIVS = {
-  CQ: { n: "Close-Quarter Sporting", max: 50,  model: "positive", ref: "§3.1, p.46-48", distRef: "§3.1 Engagement distances, p.46", cover: "always",
-        walk: "No pre-shoot walkthroughs, rehearsals or choreographed stage planning (§3.1, p.47)." },
-  DB: { n: "Drill-Based Sporting",   max: 50,  model: "negative", ref: "§3.2, p.48-50", distRef: "§3.2 Engagement distances, p.49", cover: "briefed",
-        walk: "Limited walkthrough only with MD approval, to clarify drill structure and layout; no rehearsing timing, movement or cadence (§3.2, p.50)." },
-  QS: { n: "Qualification Shoot",    max: null,model: "qs",       ref: "§3.3, p.51-52", distRef: "§3.3 Engagement distances, p.51", cover: "briefed",
-        walk: "Walkthrough only as needed to understand the layout and procedures, if the qualification standard allows (§3.3, p.52)." },
-  BL: { n: "Bush Lane",              max: 300, model: "positive", ref: "§3.4, p.53-55", distRef: "§3.4 Engagement distances, p.53", cover: "may",
-        walk: "No walkthroughs, rehearsals or prior reconnaissance (§3.4, p.54). Targets are revealed as the competitor advances." },
-  LR: { n: "Long-Range",             max: null,model: "lr",       ref: "§3.5, p.55-57", distRef: "§3.5 Engagement distances, p.55", cover: "never",
-        walk: "Familiarisation walkthrough only: no ranging targets, recording ballistic data or rehearsing unless the MD permits it (§3.5, p.56)." }
+  CQ: { n: "Close-Quarter Sporting", max: 50,  model: "positive", ref: "§3.1, p.44-46", distRef: "§3.1 Engagement distances, p.44", cover: "usually",
+        walk: "No pre-shoot walkthroughs, rehearsals or choreographed stage planning (§3.1, p.45)." },
+  DB: { n: "Drill-Based Sporting",   max: 50,  model: "negative", ref: "§3.2, p.46-48", distRef: "§3.2 Engagement distances, p.46", cover: "briefed",
+        walk: "Limited walkthrough only with MD approval, to clarify drill structure and layout; no rehearsing timing, movement or cadence (§3.2, p.47)." },
+  QS: { n: "Qualification Shoot",    max: null,model: "qs",       ref: "§3.3, p.48-49", distRef: "§3.3 Engagement distances, p.48", cover: "briefed",
+        walk: "Walkthrough only as needed to understand the layout and procedures, if the qualification standard allows (§3.3, p.49)." },
+  BL: { n: "Bush Lane",              max: 300, model: "positive", ref: "§3.4, p.50-51", distRef: "§3.4 Engagement distances, p.50", cover: "may",
+        walk: "No walkthroughs, rehearsals or prior reconnaissance (§3.4, p.50). Targets are revealed as the competitor advances." },
+  LR: { n: "Long-Range",             max: null,model: "lr",       ref: "§3.5, p.52-53", distRef: "§3.5 Engagement distances, p.52", cover: "never",
+        walk: "Familiarisation walkthrough only: no ranging targets, recording ballistic data or rehearsing unless the MD permits it (§3.5, p.53)." }
 };
 var MODELS = {
   negative: { n: "Negative", long: "Negative model (shot timer)", chip: "Negative scoring" },
@@ -537,11 +537,22 @@ function inferAmmo(note){ var s = String(note || "");
   if(/buck|\bSG\b|small[- ]game/i.test(s)) return "buckSG";
   if(/bird/i.test(s)) return "bird";
   return ""; }
-var BUCK_RULE = "Buckshot: 1 round per target; the pellet holes score as 2 hits – the two best-placed pairs of holes, each pair scored at the lower zone of its two holes (best pairs first).";
+var BUCK_RULE = "Buckshot (§4.2.2.3): 1 round per target. A hit is a group of at least two pellets impacting together; a single isolated pellet is not a hit. The best two hits on each target are scored by the zone of the group. Loads smaller than SG (such as AAA / birdshot) are not permitted on cardboard / paper.";
+var CLASS_ALIAS = { MSR: "SMR", ESR: "EMR", MSC: "SMC", ESC: "EMC" };
+function migrateClass(c){ return CLASS_ALIAS[c] || c; }
+function migrateClassText(s){ return String(s || "").replace(/\b(MSR|ESR|MSC|ESC)\b/g, function(m){ return CLASS_ALIAS[m]; }); }
+var LG_START = {
+  c1: { n: "Condition 1", t: "Condition 1: magazine or tube loaded, round chambered, safety on" },
+  c3: { n: "Condition 3", t: "Condition 3: magazine or tube loaded, chamber empty, action closed, safety on" },
+  empty: { n: "Empty / staged", t: "Empty / staged: firearm unloaded, action open, ammunition staged as specified in the brief" }
+};
+var INTERMEDIATE = [".30 Carbine", ".300 BLK", "5.45×39mm", "5.56×45mm NATO / .223 Remington", "5.8×42mm", "6.5×48mm Creedmoor", "7.62×39mm", "7.62×45mm", "7.92×33mm Kurz", "4.85×49mm", "6×45mm SAW", "6.5 Grendel", ".280 British", "6.8mm Remington SPC", "7.5×38mm", "7.65×33mm", "7.65×35mm", "7.75×39mm GeCo"];
+function hasLongGun(st){ return (st.firearms || []).some(function(f){ return FIREARMS[f] && FIREARMS[f].long; }); }
+function lgStartText(st){ return LG_START[st.lgStart] ? LG_START[st.lgStart].t + " (§5.4.1)." : ""; }
 var REQ_MODES = { best2: "Best 2", fixed: "Fixed N, all scored", moz: "Mozambique (2 body + 1 head)", custom: "Custom" };
-var SEMI_AUTO = ["MSR","ESR","MSC","ESC","MCC","SLR","ELR","SLC","ELC","LCC","SPC","EPC"];
+var SEMI_AUTO = ["SMR","EMR","SMC","EMC","MCC","SLR","ELR","SLC","ELC","LCC","SPC","EPC"];
 var SEMI_AUTO_TEXT = "Semi-Auto Rifle classes (Modern, Legacy, PCC)";
-/* Class ranking removed for now (Oct 2026, MD request). To restore: add back  "class": "Same class only (p.17)"  here,
+/* Class ranking removed for now (Oct 2026, MD request). To restore: add back  "class": "Same class only (p.15)"  here,
    the stageRanking() default, the RANKING warning in b-logic.js, and the #bRank select in e-forms.js.
    Originals: /workspace/backups/designer-src-preclass/ and /workspace/backups/vendor-preclass/ */
 var RANKINGS = { open: "Open ranking (all competitors)" };
@@ -551,13 +562,13 @@ var BARREL_DIA = 0.58;
 var STAPLE_POS = { left: "left", right: "right", top: "top", bottom: "bottom", head: "covering the head / upper body" };
 var KINDN = { "LG>HG": "long gun → handgun", "HG>LG": "handgun → long gun", "LG>LG": "long gun → long gun" };
 var METHODS = {
-  runDry: { n: "Run-dry sling transition", kind: "LG>HG", ref: "§3.6.3.1, p.58", club: false, barrel: false,
+  runDry: { n: "Run-dry sling transition", kind: "LG>HG", ref: "§3.6.3.1, p.54-55", club: false, barrel: false,
     steps: ["Run the long gun dry by design: no ammunition left in the feeding system (limited stage).",
             "Engage the final long-gun target(s) with the last available round(s).",
             "Apply the safety immediately after the final engagement.",
             "Retain the long gun on an approved sling, stable and muzzle-safe (“run it dry, put it on safe, and let it hang”).",
             "Transition directly to the handgun."] },
-  dumpBarrel: { n: "Dump-barrel transition", kind: "LG>HG", ref: "§3.6.3.2, p.58-59", club: false, barrel: true,
+  dumpBarrel: { n: "Dump-barrel transition", kind: "LG>HG", ref: "§3.6.3.2, p.55", club: false, barrel: true,
     steps: ["Run the long gun dry by stage design.",
             "Apply the safety immediately after the final long-gun engagement.",
             "Place the long gun safely into the clearly marked, padded or lined barrel.",
@@ -573,7 +584,7 @@ var METHODS = {
             "Only then pick up the next long gun."] }
 };
 var METHOD_ORDER = ["runDry","dumpBarrel","holster","lgDump"];
-var DQ_NOTE = "Transitioning with a loaded long gun is a disqualification (§3.6.2, p.58; §4.6, p.72-73). Dropping a firearm is a DQ (§4.6.2, p.73).";
+var DQ_NOTE = "Transitioning with a loaded long gun is a disqualification (§3.6.2, p.54; §4.6, p.73-74). Dropping a firearm is a DQ (§4.6.2, p.74).";
 
 /* Diagram item types. k: target | pos | prop | line | text */
 var TYPES = {
@@ -651,9 +662,9 @@ var TORSO_MOUNT = { hanging: "hanging", "static": "static" };
 function newStage(title){
   return { id: uid(), title: title || "New stage", subtitle: "", division: "DB", firearms: ["handgun"], classesAuto: true, classes: [],
     eligibleLabel: "", limited: true, scoring: "negative", scoringAuto: true, parTime: null, cover: false, coverItems: null,
-    startCondition: "", staging: "", procedure: [], layout: [], mdNotes: [], diagramNote: "",
+    startCondition: "", lgStart: "", staging: "", procedure: [], layout: [], mdNotes: [], diagramNote: "",
     downrange: 0, semiAuto: false, ranking: "auto", req: {}, qualStd: "", diagramPage: false,
-    loads: {}, engagements: [], transitions: [], penalties: { procedural: true, tactical: true, noshoot: true, other: "" },
+    loads: {}, engagements: [], transitions: [], penalties: { procedural: true, tactical: false, noshoot: true, other: "" },
     items: [], path: [] };
 }
 function newMatch(){
@@ -671,6 +682,10 @@ function normalizeStage(s){
   ["firearms","classes","procedure","layout","mdNotes","engagements","transitions","items","path"].forEach(function(k){ if(!Array.isArray(o[k])) o[k] = []; });
   if(typeof o.loads !== "object" || Array.isArray(o.loads)) o.loads = {};
   if(typeof o.penalties !== "object") o.penalties = d.penalties;
+  else o.penalties = { procedural: o.penalties.procedural !== false, tactical: false, noshoot: o.penalties.noshoot !== false, other: String(o.penalties.other || "") };
+  o.lgStart = LG_START[o.lgStart] ? o.lgStart : "";
+  o.classes = (o.classes || []).map(migrateClass);
+  o.eligibleLabel = migrateClassText(o.eligibleLabel);
   if(!DIVS[o.division]) o.division = "DB";
   if(!MODELS[o.scoring]) o.scoring = DIVS[o.division].model;
   o.firearms = o.firearms.filter(function(f){ return FIREARMS[f]; });
@@ -726,7 +741,7 @@ function normalizeState(raw){
 function exampleMatch(){
   function it(id, type, x, y, label, extra){ return Object.assign({ id: id, type: type, x: x, y: y, rot: 0, label: label }, extra || {}); }
   function en(pos, target, fa, rounds, note){ return { id: uid(), pos: pos, target: target, firearm: fa, rounds: rounds, note: note || "", ammo: fa === "shotgun" ? inferAmmo(note) : "" }; }
-  var pen = { procedural: true, tactical: true, noshoot: true, other: "" };
+  var pen = { procedural: true, tactical: false, noshoot: true, other: "" };
   var s1 = Object.assign(newStage(), {
     id: "ex-s1", title: "Fifteen to the Third", subtitle: "Single target, three strings from alternating cones",
     division: "DB", firearms: ["handgun"], limited: true, scoring: "negative", cover: false, penalties: Object.assign({}, pen),
@@ -736,8 +751,8 @@ function exampleMatch(){
     layout: ["**T1:** IPSC target (cardboard), 7 m downrange of the midpoint of the SP1-SP2 line.",
       "**SP1 / SP2:** cones 5 m apart (SP1 left, SP2 right), 2.5 m either side of the midpoint.", "**Props:** 2 cones. No walls, barricades or no-shoots."],
     diagramNote: "Move to the opposite SP after each 5-round string (start at either SP)",
-    mdNotes: ["**Round distribution:** more than 5 rounds from one SP is “firing more rounds than permitted at a limited target” (+3 s per occurrence, §4.4.2, p.68). The MD must also define how close to a cone counts as “at” the SP, so the wrong-position procedural can be enforced.",
-      "**Reloads** are not prescribed. Low-capacity guns (revolvers: minimum 5 rds, §1.2, p.23) will need reloads at the competitor's discretion. **Carry and ready condition** (holstered, chambered or not) to be briefed per class (§1.1, p.18)."],
+    mdNotes: ["**Round distribution:** more than 5 rounds from one SP is an extra shot at a limited target (+3 s per extra shot, §4.2.2 / §4.4.2, p.59 / p.68). The MD must also define how close to a cone counts as “at” the SP, so the wrong-position procedural can be enforced.",
+      "**Reloads** are not prescribed. Low-capacity guns (revolvers: minimum 5 rds, §1.2, p.22) will need reloads at the competitor's discretion. **Carry and ready condition** (holstered, chambered or not) to be briefed per class (§1.1, p.17)."],
     items: [it("s1t1","ipsc",0,7,"T1"), it("s1p1","cone",-2.5,0,"SP1"), it("s1p2","cone",2.5,0,"SP2")],
     path: ["s1p1","s1p2","s1p1"]
   });
@@ -754,7 +769,7 @@ function exampleMatch(){
       "**SP1, SP2:** shooting-position boxes. SP2 is to the right of SP1, in line with the T2-T4 array.", "**Props:** none besides the targets and boxes. No no-shoots."],
     diagramNote: "Emergency reload, then move to SP2",
     mdNotes: ["**Head shots on T2-T4:** brief how a head shot that lands in the body is scored (a body hit, with the required head hit scored as a miss, unless briefed otherwise).",
-      "**Capacity:** the 9-round reload needs a magazine of 9 rds or more. 5- and 6-shot revolvers (§1.2, p.23), and some single-stack 1911s (JMB) and subcompacts, cannot comply. The MD to brief an alternative for these classes. T2-T4 engagement order is not mandated, so an out-of-sequence procedural (§4.4.2) does not apply unless it is briefed."],
+      "**Capacity:** the 9-round reload needs a magazine of 9 rds or more. 5- and 6-shot revolvers (§1.2, p.22), and some single-stack 1911s (JMB) and subcompacts, cannot comply. The MD to brief an alternative for these classes. T2-T4 engagement order is not mandated, so an out-of-sequence procedural (§4.4.2) does not apply unless it is briefed. A designated head shot that lands in the body is a miss (§4.2.2, p.59)."],
     items: [it("s2p1","sp",-5,0,"SP1"), it("s2p2","sp",3,0,"SP2"), it("s2t1","ipsc",-5,7,"T1"), it("s2t2","bh",2,5,"T2"), it("s2t3","bh",4.5,7,"T3"), it("s2t4","bh",7,10,"T4")],
     path: ["s2p1","s2p2"]
   });
@@ -766,7 +781,8 @@ function exampleMatch(){
     division: "DB", firearms: ["handgun","shotgun","rifle"], limited: true, scoring: "negative", cover: false, penalties: Object.assign({}, pen),
     semiAuto: true,
     loads: { handgun: [6, 6], shotgun: [5, 2], rifle: [12] },
-    startCondition: "Loaded and ready at **SP1** with **6 rounds in the handgun** and **6 rounds in a spare magazine**.",
+    startCondition: "Loaded and ready at **SP1** with **6 rounds in the handgun** and **6 rounds in a spare magazine**. Long guns: **Empty / staged** — unloaded, action open, ammunition staged as briefed (§5.4.1).",
+    lgStart: "empty",
     staging: "Shotgun staged in the **SG** barrel (SP2), rifle in the **RIF** barrel (SP1).",
     procedure: ["On the buzzer, engage **T1-T3 El Presidente style**: 2 rds each, **emergency reload**, 2 rds each (12 rds).",
       "**Transition 1 (HG → SG):** make the **empty pistol** safe and holster it before the shotgun is picked up.",
@@ -777,9 +793,9 @@ function exampleMatch(){
       "Move to **SP3**. Engage **T6 Bill Drill style** (6 rds, one rapid string). **The rifle should be empty at the end.**",
       "**Stage is limited:** 12 handgun, 7 shotgun, 12 rifle rounds. The time stops on the last shot."],
     layout: ["**T1-T3** body-and-head, 10 m from SP1. **P1-P5** steel, 10 m SP2 to P3, with body-and-head **T4 / T5** either side. **T6** IPSC, 7 m from SP3. **SG / RIF** barrels padded or lined and clearly marked."],
-    mdNotes: ["**Plates P1-P5** are falling steel: +7 s per plate left standing, with no make-up shots (§4.2.2.1, p.62). Under the Steel Target Safety Rule (p.45) the MD must confirm birdshot drops the calibrated steel. 10 m is the shotgun minimum (p.47/49).",
-      "**T1-T3** are shot with two firearms (4 handgun + 2 rifle head shots, all 6 scored): brief how holes from each firearm are told apart, and how a rifle head shot that lands in the body is scored.",
-      "**Transitions** use the MD-approved club procedures: HG → SG by holstering the empty pistol, SG → Rifle by dumping the empty shotgun in the SG barrel. Dropping a firearm is a DQ (p.73). Shotguns need 5-shell capacity (SMS/EMS minimum is 2, p.27-28) and the rifle magazine needs 12 rds."],
+    mdNotes: ["**Plates P1-P5** are falling steel: a plate engaged but left standing is 1 miss (+7 s); a plate not engaged is 2 misses (+14 s). Scorers record whether each plate left standing was engaged (§4.2.2.1, p.60). Under the Steel Target Safety Rule (p.42) the MD must confirm birdshot drops the calibrated steel. 10 m is the shotgun minimum (p.44 / p.46 / p.50). T4 and T5 have no no-shoot, so slugs or buckshot are both allowed; a slug on the Positive model would score double points (§4.2.2.3).",
+      "**T1-T3** are shot with two firearms (4 handgun + 2 rifle head shots, all 6 scored): brief how holes from each firearm are told apart. A designated head shot that lands in the body is a miss (§4.2.2, p.59).",
+      "**Transitions** use the MD-approved club procedures: HG → SG by holstering the empty pistol, SG → Rifle by dumping the empty shotgun in the SG barrel. Dropping a firearm is a DQ (p.74). Shotguns need 5-shell capacity (SMS/EMS minimum is 2, p.26-27) and the rifle magazine needs 12 rds. Same-firearm rule applies per firearm type in this multi-gun stage (§4.5, p.70)."],
     items: [it("s3t4","bh",-9.5,10,"T4"), it("s3pl1","steel_fall",-7,10,"P1"), it("s3pl2","steel_fall",-6,10,"P2"), it("s3pl3","steel_fall",-5,10,"P3"), it("s3pl4","steel_fall",-4,10,"P4"), it("s3pl5","steel_fall",-3,10,"P5"),
       it("s3t5","bh",-0.5,10,"T5"), it("s3t1","bh",4.5,10,"T1"), it("s3t2","bh",6,10,"T2"), it("s3t3","bh",7.5,10,"T3"), it("s3t6","ipsc",11,7,"T6"),
       it("s3sp2","sp",-5,0,"SP2"), it("s3sp1","sp",6,0,"SP1"), it("s3sp3","sp",11,0,"SP3"),
@@ -824,8 +840,8 @@ function targetRounds(st, tid){
 function sgHitsOf(sg){ return sg.reduce(function(a, x){ return a + (isBuck(x.ammo) ? 2 : 1); }, 0); }
 function sgPartText(sg){
   var b = sg.filter(function(x){ return isBuck(x.ammo); }).length, s = sg.length - b, out = [];
-  if(s) out.push((s > 1 ? s + " × " : "") + "1 rd slug, 1 hit");
-  if(b) out.push((b > 1 ? b + " × " : "") + "1 rd buckshot, 2 best pairs");
+  if(s) out.push((s > 1 ? s + " × " : "") + "1 rd slug, scored by zone");
+  if(b) out.push((b > 1 ? b + " × " : "") + "1 rd buckshot, best 2 hits");
   return out.join(" + ");
 }
 /* stage uses the shotgun only: default 1 round per target */
@@ -863,8 +879,8 @@ function reqOf(st, t){
   var tr = targetRounds(st, t.id);
   if(r.mode === "best2"){ r.scored = 2; r.text = "Best 2 scored" + (st.limited && tr.fixed && tr.any ? " (of " + tr.rounds + ")" : " – no cap on shots"); r.short = "Best 2"; }
   else if(r.mode === "all"){ r.scored = r.n; r.text = r.n === 1 ? "1 hit required" : "All " + r.n + " rounds scored (" + r.n + " required)"; r.short = r.n === 1 ? "1" : r.n + " (all)"; }
-  else if(r.mode === "fixed"){ r.scored = r.n; r.text = r.why === "steel" ? "1 hit" : (r.why === "shotgun" ? "1 rd slug, 1 hit" : r.n + " required, all scored"); r.short = r.why === "steel" ? "1 hit" : String(r.n); }
-  else if(r.mode === "buck"){ r.scored = 2; r.text = "1 rd buckshot, 2 best pairs"; r.short = "2 best pairs"; }
+  else if(r.mode === "fixed"){ r.scored = r.n; r.text = r.why === "steel" ? "1 hit" : (r.why === "shotgun" ? "1 rd slug, scored by zone (Positive model: double points)" : r.n + " required, all scored"); r.short = r.why === "steel" ? "1 hit" : String(r.n); }
+  else if(r.mode === "buck"){ r.scored = 2; r.text = "1 rd buckshot, best 2 hits (groups of ≥2 pellets)"; r.short = "2 hits"; }
   else if(r.mode === "sg"){ r.scored = r.n; r.text = r.desc.charAt(0).toUpperCase() + r.desc.slice(1) + " (" + r.n + " scored)"; r.short = r.n + (tr.sg.some(function(x){ return isBuck(x.ammo); }) ? " (incl. pairs)" : ""); }
   else if(r.mode === "fall"){ r.scored = 1; r.text = "Must fall (1 hit)"; r.short = "Fall"; }
   else if(r.mode === "moz"){ r.scored = 3; r.text = "Mozambique: 2 body + 1 head (3 scored)"; r.short = "Moz 3"; }
@@ -967,11 +983,11 @@ function runChecks(st, S){
   var classes = stageClasses(st), rb = roundsByFirearm(st);
 
   if(!String(st.title || "").trim()) add("warn", "TITLE", "The stage has no title.", "");
-  if(!st.firearms.length) add("error", "NO_FIREARM", "No firearm is selected for this stage.", "Chapter 1, p.17");
+  if(!st.firearms.length) add("error", "NO_FIREARM", "No firearm is selected for this stage.", "Chapter 1, p.15");
   if(!st.engagements.length) add("warn", "NO_ENG", "No engagements yet. Link positions to targets with the Sight line tool or in the Stage brief tab; round counts come from the engagements.", "");
 
   /* ---- engagements: distance, steel, angle ---- */
-  var steelRefDiv = { CQ: "§3.1, p.46", DB: "§3.2, p.49", BL: "§3.4, p.53" }[st.division];
+  var steelRefDiv = { CQ: "§3.1, p.44", DB: "§3.2, p.46", BL: "§3.4, p.50" }[st.division];
   st.engagements.forEach(function(e, i){
     var p = items[e.pos], t = items[e.target], n = "Engagement " + (i + 1);
     if(!p || !t){ add("error", "ENG_REF", n + " refers to a position or target that is no longer on the diagram.", "", [e.id]); return; }
@@ -981,30 +997,36 @@ function runChecks(st, S){
       var min = steelMin(e.firearm);
       if(min != null && d < min - 1e-9){
         if(steelRefDiv) add("error", "STEEL_MIN", t.label + " is steel at " + fmtM(d) + " from " + p.label + " with the " + FN(e.firearm).toLowerCase() + ": the minimum on steel is " + min + " m.",
-          (e.firearm === "pcc" ? FIREARMS.pcc.steelRef : steelRefDiv) + "; Steel Target Safety Rule, p.45", [t.id, p.id]);
-        else add("warn", "STEEL_MIN", t.label + " is steel at " + fmtM(d) + " from " + p.label + ". The " + st.division + " division states no steel minimum; the CQ/DB/BL figure for the " + FN(e.firearm).toLowerCase() + " is " + min + " m.", "§3.1 p.46 (guide); Steel Target Safety Rule, p.45", [t.id, p.id]);
+          (e.firearm === "pcc" ? FIREARMS.pcc.steelRef : steelRefDiv) + "; Steel Target Safety Rule, p.42", [t.id, p.id]);
+        else add("warn", "STEEL_MIN", t.label + " is steel at " + fmtM(d) + " from " + p.label + ". The " + st.division + " division states no steel minimum; the CQ/DB/BL figure for the " + FN(e.firearm).toLowerCase() + " is " + min + " m.", "§3.1 p.44 (guide); Steel Target Safety Rule, p.42", [t.id, p.id]);
       }
     }
     if(div.max != null && d > div.max + 1e-9) add("error", "DIST_MAX", pair + " is " + fmtM(d) + ": the " + st.division + " maximum engagement distance is " + div.max + " m.", div.distRef, [t.id, p.id]);
-    if(st.division === "LR" && d < 200) add("warn", "LR_DIST", pair + " is " + fmtM(d) + ": below the 200–500 m medium-range band defined for precision shooting.", "§1.7, p.40; §3.5, p.55", [t.id, p.id]);
-    if(S.safeAngleOn){ var ang = angleFromDownrange(p, t, st.downrange); if(ang > +S.safeAngle + 1e-9) add("error", "SAFE_ANGLE", pair + " is " + Math.round(ang) + "° off downrange: it breaks the host range's 180 rule (" + S.safeAngle + "° each side of downrange).", "Host range: 180 rule (SWPC); §5.4.2, p.76", [t.id, p.id]); }
-    if(isNoShoot(t)) add("error", "NOSHOOT_ENGAGED", n + " engages " + t.label + ", which is a " + NS_KIND[t.nsKind] + " target (−7 per hit).", "§4.4.4, p.69", [t.id]);
+    if(st.division === "LR" && d < 200) add("warn", "LR_DIST", pair + " is " + fmtM(d) + ": below the 200–500 m medium-range band defined for precision shooting.", "§1.7, p.37; §3.5, p.52", [t.id, p.id]);
+    if(S.safeAngleOn){ var ang = angleFromDownrange(p, t, st.downrange); if(ang > +S.safeAngle + 1e-9) add("error", "SAFE_ANGLE", pair + " is " + Math.round(ang) + "° off downrange: it breaks the host range's 180 rule (" + S.safeAngle + "° each side of downrange).", "§5.4.2, p.81 (180° plane); host range may set a narrower angle", [t.id, p.id]); }
+    if(isNoShoot(t)) add("error", "NOSHOOT_ENGAGED", n + " engages " + t.label + ", which is a " + NS_KIND[t.nsKind] + " target (−7 per hit).", "§4.4.3, p.69", [t.id]);
     if(sgPaper(e, t) && e.rounds != null && e.rounds !== 1){ var am = effAmmo(e, t);
-      add("warn", "SG_ONE_ROUND", n + ": " + t.label + " is a cardboard / paper target engaged with the shotgun (" + AMMO[am].toLowerCase() + "), which is always exactly 1 round per target" + (isBuck(am) ? " – buckshot scores the 2 best pairs" : " – a slug scores 1 hit") + ". This row has " + e.rounds + " rds.", "MD shotgun standard (SWPC)", [t.id], { act: "engRounds", tid: e.id, n: 1, label: "Set to 1 rd" }); }
-    if(e.firearm === "shotgun" && e.ammo === "bird" && sgPaper(e, t)) add("warn", "SG_BIRD_PAPER", n + ": birdshot on " + t.label + " (cardboard / paper). Birdshot is for steel; paper is engaged with slug (1 hit) or buckshot (2 best pairs). Scored as a slug unless briefed.", "MD shotgun standard (SWPC)", [t.id]);
-    if(st.division === "LR" && e.rounds != null && e.rounds > 2) add("warn", "LR_SHOTS", n + " (" + t.label + ") allows " + e.rounds + " shots: the LR rule is a maximum of 2 shots (engagement attempts) per plate unless briefed.", "§4.3.2, p.65", [t.id]);
+      add("warn", "SG_ONE_ROUND", n + ": " + t.label + " is a cardboard / paper target engaged with the shotgun (" + AMMO[am].toLowerCase() + "), which is always exactly 1 round per target" + (isBuck(am) ? " – buckshot scores the best 2 hits (groups of at least 2 pellets)" : " – a slug is scored by zone; Positive model doubles the points") + ". This row has " + e.rounds + " rds.", "§4.2.2.3, p.61-62", [t.id], { act: "engRounds", tid: e.id, n: 1, label: "Set to 1 rd" }); }
+    if(e.firearm === "shotgun" && e.ammo === "bird" && sgPaper(e, t)) add("warn", "SG_BIRD_PAPER", n + ": birdshot on " + t.label + " (cardboard / paper). Loads smaller than SG (including birdshot / AAA) are not permitted on cardboard / paper; paper is engaged with slug or SG/LG buckshot. Scored as a slug unless briefed.", "§4.2.2.3, p.61", [t.id]);
+    if(e.firearm === "shotgun" && sgPaper(e, t) && isBuck(effAmmo(e, t)) && stapled(t)) add("error", "SG_NS_BUCK", n + ": " + t.label + " has a " + NS_KIND[stapled(t).kind] + " stapled on and is engaged with buckshot. A COF must not require buckshot on a target with a no-shoot or hostage; brief and equip slugs.", "Shotgun Target Design Rule, p.42; §4.2.2.3, p.62", [t.id]);
+    if(st.division === "LR" && e.rounds != null && e.rounds > 2) add("warn", "LR_SHOTS", n + " (" + t.label + ") allows " + e.rounds + " shots: the LR rule is a maximum of 2 shots (engagement attempts) per plate unless briefed.", "§4.3.2, p.66", [t.id]);
   });
 
   /* ---- targets ---- */
   targets.forEach(function(t){
     var engaged = st.engagements.some(function(e){ return e.target === t.id; });
-    if(!engaged && !isNoShoot(t)) add("warn", "UNENGAGED", t.label + " is not engaged from any position" + (isSteel(t) ? ", so its steel distance is not checked" : "") + ". A target not engaged scores 2 misses.", "§4.2.4, p.64", [t.id]);
+    if(!engaged && !isNoShoot(t)) add("warn", "UNENGAGED", t.label + " is not engaged from any position" + (isSteel(t) ? ", so its steel distance is not checked" : "") + ". A target not engaged scores 2 misses.", "§4.2.4, p.65", [t.id]);
   });
   var ns = noShoots(st);
-  if(ns.length) add("info", "NOSHOOT", ns.length + " no-shoot / hostage target(s): " + ns.map(function(x){ return x.text; }).join("; ") + ". Each hit is +7 s / −7 points, scored independently.", "§4.4.4, p.69", ns.map(function(x){ return x.id; }));
-  if(ns.length && !(st.penalties || {}).noshoot) add("error", "NOSHOOT_PEN", "The stage has " + ns.length + " no-shoot / hostage target(s), but the no-shoot penalty is not briefed. Penalties not briefed cannot be applied retroactively.", "§4.4.4, p.69; §4.4.5, p.69", ns.map(function(x){ return x.id; }));
+  if(ns.length) add("info", "NOSHOOT", ns.length + " no-shoot / hostage target(s): " + ns.map(function(x){ return x.text; }).join("; ") + ". Each hit is +7 s / −7 points, scored independently. For shotguns, each pellet on a no-shoot / hostage is one hit, with no maximum.", "§4.4.3, p.69; §4.2.2.3, p.62", ns.map(function(x){ return x.id; }));
+  if(ns.length && !(st.penalties || {}).noshoot) add("error", "NOSHOOT_PEN", "The stage has " + ns.length + " no-shoot / hostage target(s), but the no-shoot penalty is not briefed. Penalties not briefed cannot be applied retroactively.", "§4.4.3, p.69; §4.4.4, p.69", ns.map(function(x){ return x.id; }));
   var steel = targets.filter(isSteel);
-  if(steel.length) add("info", "STEEL_RULE", "Steel on this stage: the MD must confirm firearm and class, calibre category, distance and target construction before steel is engaged. Falling steel must drop reliably to 9×19 mm 124 gr at about 1000 fps. When in doubt, steel must not be engaged.", "Steel Target Safety Rule, p.45; §4.2.2.1, p.62", steel.map(function(t){ return t.id; }));
+  if(steel.length) add("info", "STEEL_RULE", "Steel on this stage: the MD must confirm firearm and class, calibre category, distance and target construction before steel is engaged. Falling steel must drop reliably to 9×19 mm 124 gr at about 1000 fps. When in doubt, steel must not be engaged.", "Steel Target Safety Rule, p.42; §4.2.2.1, p.60-61", steel.map(function(t){ return t.id; }));
+  var fall = targets.filter(function(t){ return t.type === "steel_fall" || t.type === "popper"; });
+  if(fall.length) add("info", "STEEL_FALL", "Falling steel: knocked down = hit; engaged but left standing = 1 miss; not engaged = 2 misses. Scorers record whether each plate left standing was engaged.", "§4.2.2.1, p.60", fall.map(function(t){ return t.id; }));
+  if(hasLongGun(st) && !LG_START[st.lgStart]) add("warn", "LG_START", "This stage uses a long gun, but no long-gun start condition is set. Brief Condition 1, Condition 3, or Empty / staged. If the brief does not specify, Condition 3 applies.", "§5.4.1, p.80");
+  else if(hasLongGun(st)) add("info", "LG_START", "Long-gun start: " + LG_START[st.lgStart].t + ".", "§5.4.1, p.80");
+  if(st.firearms.length > 1) add("info", "SAME_GUN", "Multi-gun stage: the same-firearm and sighting-system rule applies separately to each firearm type.", "§4.5, p.70");
   /* hit requirements per target */
   var headT = [];
   targets.forEach(function(t){
@@ -1013,25 +1035,25 @@ function runChecks(st, S){
     if(!tr.any) return;
     if(tr.sg.length){
       /* shotgun rows are checked one by one (SG_ONE_ROUND); the other firearms' rounds feed the requirement directly */
-      if(tr.sg.length > 1) add("warn", "SG_MULTI", t.label + " is engaged with the shotgun from " + tr.sg.length + " rows. A cardboard / paper target takes exactly 1 shotgun round; remove a row or brief the exception in an MD note.", "MD shotgun standard (SWPC)", [t.id]);
+      if(tr.sg.length > 1) add("warn", "SG_MULTI", t.label + " is engaged with the shotgun from " + tr.sg.length + " rows. A cardboard / paper target takes exactly 1 shotgun round; remove a row or brief the exception in an MD note.", "§4.2.2.3, p.61-62", [t.id]);
     }
     else if(st.limited && tr.fixed && r.n != null && tr.rounds !== r.n && (tr.rounds < r.n || (!r.auto && (r.mode === "fixed" || r.mode === "moz" || r.mode === "custom")))){
       var rows = st.engagements.filter(function(e){ return e.target === t.id; }), few = tr.rounds < r.n;
       add("warn", few ? "HITS_IMPOSSIBLE" : "HITS_EXTRA", t.label + " is set to " + reqName(r) + " but " + (few ? "only " : "") + tr.rounds + " rd" + (tr.rounds === 1 ? " is" : "s are") + " engaged" + (rows.length > 1 ? " across " + rows.length + " engagement rows" : "") + "." +
         (few ? " Each required hit not made is a miss." : " Extra rounds aren't scored.") + (rows.length > 1 ? " Adjust the rows in the Stage brief." : ""),
-        "§4.2.2, p.61", [t.id], rows.length === 1 ? { act: "rounds", tid: t.id, n: r.n, label: "Set to " + r.n + " rds" } : null);
+        "§4.2.2, p.58-59", [t.id], rows.length === 1 ? { act: "rounds", tid: t.id, n: r.n, label: "Set to " + r.n + " rds" } : null);
     }
-    if(r.mode === "best2" && st.limited && tr.fixed && tr.rounds > 2 && !mentions(md, t.label)) add("warn", "HITS_COUNT", t.label + " takes " + tr.rounds + " rounds on a limited stage but its requirement is “Best 2”: only 2 hits score. Set the hit requirement (e.g. all rounds scored) or brief it in an MD note.", "§4.2.2, p.61", [t.id]);
-    if(r.mode === "moz" && !isPaper(t)) add("error", "MOZ_TARGET", t.label + " is set to Mozambique (2 body + 1 head) but is not a paper target with a head.", "§4.2.2, p.61", [t.id]);
-    if(r.mode === "custom" && !String((st.req[t.id] || {}).text || "").trim()) add("warn", "REQ_CUSTOM", t.label + " has a custom hit requirement with no description. Describe it so it can be briefed and printed.", "§4.2.2, p.61", [t.id]);
+    if(r.mode === "best2" && st.limited && tr.fixed && tr.rounds > 2 && !mentions(md, t.label)) add("warn", "HITS_COUNT", t.label + " takes " + tr.rounds + " rounds on a limited stage but its requirement is “Best 2”: only 2 hits score. Set the hit requirement (e.g. all rounds scored) or brief it in an MD note.", "§4.2.2, p.58-59", [t.id]);
+    if(r.mode === "moz" && !isPaper(t)) add("error", "MOZ_TARGET", t.label + " is set to Mozambique (2 body + 1 head) but is not a paper target with a head.", "§4.2.2, p.58-59", [t.id]);
+    if(r.mode === "custom" && !String((st.req[t.id] || {}).text || "").trim()) add("warn", "REQ_CUSTOM", t.label + " has a custom hit requirement with no description. Describe it so it can be briefed and printed.", "§4.2.2, p.58-59", [t.id]);
     if(headRequired(r) && isPaper(t)) headT.push(t);
   });
-  if(headT.length) add("info", "HEAD_SHOT", "Head shot required on " + labelRanges(headT.map(function(t){ return t.label; })) + ": brief how a head shot that lands in the body is scored.", "§4.2.2, p.61", headT.map(function(t){ return t.id; }));
+  if(headT.length) add("info", "HEAD_SHOT", "Head shot required on " + labelRanges(headT.map(function(t){ return t.label; })) + ": a designated head shot that lands in the body is a miss.", "§4.2.2, p.59", headT.map(function(t){ return t.id; }));
 
   /* ---- rounds, loads, capacity ---- */
   if(st.limited){
     var unfixed = Object.keys(rb).filter(function(f){ return !rb[f].fixed; });
-    unfixed.forEach(function(f){ add("error", "LIMITED_UNFIXED", "Limited stage, but some " + FN(f).toLowerCase() + " engagements have no round count, so the " + FN(f).toLowerCase() + " round count is not fixed.", "§3.6.3.1, p.58; §4.4.2, p.68"); });
+    unfixed.forEach(function(f){ add("error", "LIMITED_UNFIXED", "Limited stage, but some " + FN(f).toLowerCase() + " engagements have no round count, so the " + FN(f).toLowerCase() + " round count is not fixed.", "§3.6.3.1, p.54; §4.4.2, p.68"); });
   }
   Object.keys(st.loads || {}).forEach(function(f){
     var L = st.loads[f] || []; if(!L.length || !rb[f] || !rb[f].fixed) return;
@@ -1041,66 +1063,66 @@ function runChecks(st, S){
   var hgL = (st.loads && st.loads.handgun) || [], maxL = hgL.length ? Math.max.apply(null, hgL) : 0;
   var revolvers = classes.filter(function(c){ return CLS[c].g === "revolver"; });
   var capBriefed = /capacit/i.test(md);
-  if(maxL > 5 && revolvers.length) add(capBriefed ? "info" : "warn", "CAP_REVOLVER", "A " + maxL + "-round handgun string needs more than a 5-shot" + (maxL > 6 ? " or 6-shot" : "") + " revolver (revolver minimum capacity is 5). Brief an alternative for " + revolvers.join(", ") + ", or make them ineligible." + (capBriefed ? " (Capacity is covered in the MD notes.)" : ""), "§1.2.1-1.2.4, p.24-25");
-  if(maxL > 8 && classes.indexOf("JMB") >= 0) add(capBriefed ? "info" : "warn", "CAP_SINGLESTACK", "A " + maxL + "-round handgun string: many single-stack 1911s (JMB) and some subcompacts hold fewer rounds. The rulebook sets no pistol capacity; brief an alternative.", "§1.1.7, p.22 (no capacity rule)");
-  if(!hgL.length && rb.handgun && rb.handgun.rounds > 5 && revolvers.length) add("info", "CAP_RELOAD", "Handgun needs " + rb.handgun.rounds + " rounds and no loads are prescribed: revolvers (minimum 5 rounds) will reload at the competitor's discretion.", "§1.2, p.23");
+  if(maxL > 5 && revolvers.length) add(capBriefed ? "info" : "warn", "CAP_REVOLVER", "A " + maxL + "-round handgun string needs more than a 5-shot" + (maxL > 6 ? " or 6-shot" : "") + " revolver (revolver minimum capacity is 5). Brief an alternative for " + revolvers.join(", ") + ", or make them ineligible." + (capBriefed ? " (Capacity is covered in the MD notes.)" : ""), "§1.2.1-1.2.4, p.23-24");
+  if(maxL > 8 && classes.indexOf("JMB") >= 0) add(capBriefed ? "info" : "warn", "CAP_SINGLESTACK", "A " + maxL + "-round handgun string: many single-stack 1911s (JMB) and some subcompacts hold fewer rounds. The rulebook sets no pistol capacity; brief an alternative.", "§1.1.7, p.21 (no capacity rule)");
+  if(!hgL.length && rb.handgun && rb.handgun.rounds > 5 && revolvers.length) add("info", "CAP_RELOAD", "Handgun needs " + rb.handgun.rounds + " rounds and no loads are prescribed: revolvers (minimum 5 rounds) will reload at the competitor's discretion.", "§1.2, p.22");
   var sgL = (st.loads && st.loads.shotgun) || [], maxS = sgL.length ? Math.max.apply(null, sgL) : 0;
-  if(maxS > 2) add("info", "CAP_SHOTGUN", "A " + maxS + "-shell shotgun load: SMS / EMS only require a minimum loaded capacity of 2. Brief the capacity needed.", "§1.3.1-1.3.2, p.27-28");
+  if(maxS > 2) add("info", "CAP_SHOTGUN", "A " + maxS + "-shell shotgun load: SMS / EMS only require a minimum loaded capacity of 2. Brief the capacity needed.", "§1.3.1-1.3.2, p.26-27");
 
   /* ---- transitions ---- */
   var ch = firearmChanges(st), hasBarrel = st.items.some(function(i){ return i.type === "barrel"; });
   ch.forEach(function(c, i){
     var t = st.transitions[i], label = FN(c.from) + " → " + FN(c.to);
-    if(!t){ add("error", "TRANS_MISSING", "Firearm change " + label + " (before engagement " + (c.at + 1) + ") has no transition. Add one with a matching method.", "§3.6.1, p.57; §5.6, p.76"); return; }
-    if(t.from !== c.from || t.to !== c.to){ add("error", "TRANS_ORDER", "Transition " + (i + 1) + " is " + FN(t.from) + " → " + FN(t.to) + ", but the engagements change " + label + ".", "§3.6.1, p.57"); return; }
-    if(!t.method){ add("error", "TRANS_METHOD", "Transition " + label + " is used without a method.", "§3.6.1, p.57; §5.6, p.76"); return; }
+    if(!t){ add("error", "TRANS_MISSING", "Firearm change " + label + " (before engagement " + (c.at + 1) + ") has no transition. Add one with a matching method.", "§3.6.1, p.54; §5.6, p.82"); return; }
+    if(t.from !== c.from || t.to !== c.to){ add("error", "TRANS_ORDER", "Transition " + (i + 1) + " is " + FN(t.from) + " → " + FN(t.to) + ", but the engagements change " + label + ".", "§3.6.1, p.54"); return; }
+    if(!t.method){ add("error", "TRANS_METHOD", "Transition " + label + " is used without a method.", "§3.6.1, p.54; §5.6, p.82"); return; }
     var m = METHODS[t.method], k = transKind(c.from, c.to);
     if(m.kind !== k) add("error", "TRANS_METHOD", m.n + " is for " + KINDN[m.kind] + ", not " + label + ".", m.ref);
     if(m.barrel && !hasBarrel) add("error", "TRANS_BARREL", m.n + " (" + label + ") needs a barrel on the diagram.", m.ref);
     var putDown = st.engagements.filter(function(e){ return e.firearm === c.from; });
     if(!st.limited || putDown.some(function(e){ return e.rounds == null; }))
-      add("error", "TRANS_RUNDRY", "The " + FN(c.from).toLowerCase() + " must be run dry by design before " + label + ": make the stage limited with a fixed " + FN(c.from).toLowerCase() + " round count.", "§3.6.2, p.58" + (m.club ? " (applied to the club procedure)" : ""));
+      add("error", "TRANS_RUNDRY", "The " + FN(c.from).toLowerCase() + " must be run dry by design before " + label + ": make the stage limited with a fixed " + FN(c.from).toLowerCase() + " round count.", "§3.6.2, p.54" + (m.club ? " (applied to the club procedure)" : ""));
   });
-  if(st.transitions.length > ch.length) add("warn", "TRANS_EXTRA", (st.transitions.length - ch.length) + " transition(s) do not match any firearm change in the engagements.", "§3.6.1, p.57");
-  if(ch.length) add("info", "TRANS_DQ", DQ_NOTE + " This note is printed in the brief.", "§3.6.2, p.58");
-  st.transitions.forEach(function(t){ if(METHODS[t.method] && METHODS[t.method].club) add("info", "TRANS_CLUB", METHODS[t.method].n + " is an MD-approved club procedure, not a rulebook method. Brief it.", "§3.6.4, p.59 (MD authority)"); });
+  if(st.transitions.length > ch.length) add("warn", "TRANS_EXTRA", (st.transitions.length - ch.length) + " transition(s) do not match any firearm change in the engagements.", "§3.6.1, p.54");
+  if(ch.length) add("info", "TRANS_DQ", DQ_NOTE + " This note is printed in the brief.", "§3.6.2, p.54");
+  st.transitions.forEach(function(t){ if(METHODS[t.method] && METHODS[t.method].club) add("info", "TRANS_CLUB", METHODS[t.method].n + " is an MD-approved club procedure, not a rulebook method. Brief it.", "§3.6.4, p.56 (MD authority)"); });
 
   /* ---- V-Tac ports ---- */
   st.items.filter(function(p){ return p.vtac && items[p.vtac]; }).forEach(function(p){ var v = items[p.vtac];
     add("info", "VTAC_PORT", p.label + " shoots through V-Tac " + (v.label || "barricade") + (p.vtacPort ? " (" + p.vtacPort + ")" : "") + ": brief the port; firing from the wrong position where positions are defined is a procedural penalty.", "§4.4.2, p.68", [p.id, v.id]); });
   /* ---- penalties ---- */
   var P = st.penalties || {};
-  if(!P.procedural && !P.tactical && !P.noshoot && !String(P.other || "").trim()) add("warn", "NO_PENALTIES", "No penalties are briefed. Penalties not clearly briefed cannot be applied retroactively.", "§4.4.5, p.69");
+  if(!P.procedural && !P.noshoot && !String(P.other || "").trim()) add("warn", "NO_PENALTIES", "No penalties are briefed. Penalties not clearly briefed cannot be applied retroactively.", "§4.4.4, p.69");
 
   /* ---- division: scoring, par, cover, walkthrough ---- */
-  if(st.scoring !== div.model) add("info", "MODEL_ADAPT", "Scoring model (" + MODELS[st.scoring].n + ") differs from the " + st.division + " default (" + MODELS[div.model].n + "). Brief the adapted methodology before the COF.", "§4.1.3, p.60");
-  if(st.scoring === "positive" && !(+st.parTime > 0)) add("error", "PAR_MISSING", "Positive scoring needs a Par Time.", "§4.1.1, p.60; §4.2.1, p.61");
-  if(st.scoring === "lr" && +st.parTime > 0) add("info", "LR_PAR", "LR Par Time: brief it; shots after expiry do not count and unengaged targets are misses.", "§4.3.4, p.66");
-  if(st.division === "CQ" && !st.cover) add("error", "COVER_CQ", "CQ always applies use-of-cover bonuses.", "§3.1, p.47");
+  if(st.scoring !== div.model) add("info", "MODEL_ADAPT", "Scoring model (" + MODELS[st.scoring].n + ") differs from the " + st.division + " default (" + MODELS[div.model].n + "). Brief the adapted methodology before the COF.", "§4.1.3, p.57");
+  if(st.scoring === "positive" && !(+st.parTime > 0)) add("error", "PAR_MISSING", "Positive scoring needs a Par Time.", "§4.1.1, p.57; §4.2.1, p.58");
+  if(st.scoring === "lr" && +st.parTime > 0) add("info", "LR_PAR", "LR Par Time: brief it; shots after expiry do not count and unengaged targets are misses.", "§4.3.4, p.67");
+  if(st.division === "CQ" && !st.cover) add("warn", "COVER_CQ", "CQ usually applies use-of-cover bonuses, as stated in the COF brief.", "§3.1, p.45");
   if((st.cover || st.division === "CQ") && st.division !== "LR" && st.coverItems == null) add("info", "COVER_ITEMS", "Set the number of cover items so the scoring app can check the cover bonus count.", "§4.2.3, p.63-64");
-  if(st.division === "LR" && st.cover) add("error", "COVER_LR", "Use of cover does not apply in LR (barricades are support, not cover).", "§3.5, p.56; §4.2.3, p.64");
-  if((st.division === "DB" || st.division === "QS" || st.division === "BL") && st.cover) add("info", "COVER_BRIEF", "Cover bonus on a " + st.division + " stage: it must be stated in the COF briefing.", st.division === "BL" ? "§3.4, p.54" : "§4.2.3, p.64");
+  if(st.division === "LR" && st.cover) add("error", "COVER_LR", "Use of cover does not apply in LR (barricades are support, not cover).", "§3.5, p.53; §4.2.3, p.63-64");
+  if((st.division === "DB" || st.division === "QS" || st.division === "BL") && st.cover) add("info", "COVER_BRIEF", "Cover bonus on a " + st.division + " stage: it must be stated in the COF briefing.", st.division === "BL" ? "§3.4, p.51" : "§4.2.3, p.63-64");
   add("info", "WALK", st.division + " walkthrough: " + div.walk, div.ref);
   var qitT = targets.filter(function(t){ return isQual(t.type); });
-  if(qitT.length) add("info", "QIT_USED", "QIT-99 used: brief the qualification standard's scoring (" + labelRanges(qitT.map(function(t){ return t.label; })) + (st.qualStd ? ", " + st.qualStd : "") + "). It has no fixed HZ/PZ1/PZ2 mapping.", "§3.3, p.51-52", qitT.map(function(t){ return t.id; }));
-  if(qualSuggested(st) && !String(st.qualStd || "").trim()) add("info", "QUAL_STD", "Name the qualification standard (Stage brief → Qualification standard, e.g. “FBI Pistol Qualification”) so it prints on the stage page.", "§3.3, p.51");
-  if(st.division === "QS") add("info", "QS_STD", "QS: firearms, distances, round counts, time limits and pass criteria come from the qualification standard; no variation unless required for safety.", "§3.3, p.51-52");
+  if(qitT.length) add("info", "QIT_USED", "QIT-99 used: brief the qualification standard's scoring (" + labelRanges(qitT.map(function(t){ return t.label; })) + (st.qualStd ? ", " + st.qualStd : "") + "). It has no fixed HZ/PZ1/PZ2 mapping.", "§3.3, p.48-49", qitT.map(function(t){ return t.id; }));
+  if(qualSuggested(st) && !String(st.qualStd || "").trim()) add("info", "QUAL_STD", "Name the qualification standard (Stage brief → Qualification standard, e.g. “FBI Pistol Qualification”) so it prints on the stage page.", "§3.3, p.48");
+  if(st.division === "QS") add("info", "QS_STD", "QS: firearms, distances, round counts, time limits and pass criteria come from the qualification standard; no variation unless required for safety.", "§3.3, p.48-49");
 
   /* ---- LR ---- */
   if(st.division === "LR"){
-    targets.filter(function(t){ return !isSteel(t); }).forEach(function(t){ add("error", "LR_TARGET", t.label + " is a " + TYPES[t.type].n.toLowerCase() + ": LR targets are exclusively steel plates or gongs.", "§4.3.1, p.65; App. B1, p.82", [t.id]); });
-    st.firearms.filter(function(f){ return f !== "precision"; }).forEach(function(f){ add("error", "LR_FIREARM", FN(f) + " is not allowed in LR: only precision rifles (§1.7).", "§3.5, p.55"); });
+    targets.filter(function(t){ return !isSteel(t); }).forEach(function(t){ add("error", "LR_TARGET", t.label + " is a " + TYPES[t.type].n.toLowerCase() + ": LR targets are exclusively steel plates or gongs.", "§4.3.1, p.66; App. B1, p.88", [t.id]); });
+    st.firearms.filter(function(f){ return f !== "precision"; }).forEach(function(f){ add("error", "LR_FIREARM", FN(f) + " is not allowed in LR: only precision rifles (§1.7).", "§3.5, p.52"); });
     var bad = classes.filter(function(c){ return ["LRR","DMR","SR"].indexOf(c) < 0; });
-    if(bad.length) add("error", "LR_CLASS", "LR allows only LRR, DMR and SR; remove " + bad.join(", ") + ".", "§3.5, p.55; §1.7, p.40-43");
-    if(targets.some(function(t){ return t.type === "lr_plate"; })) add("info", "LR_PLATE", "LR plates: 20 cm diameter is standard for ranges up to 300 m.", "App. B3, p.83");
+    if(bad.length) add("error", "LR_CLASS", "LR allows only LRR, DMR and SR; remove " + bad.join(", ") + ".", "§3.5, p.52; §1.7, p.37-40");
+    if(targets.some(function(t){ return t.type === "lr_plate"; })) add("info", "LR_PLATE", "LR plates: 20 cm diameter is standard for ranges up to 300 m.", "App. B3, p.89");
   }
   /* ---- classes vs firearms ---- */
   var fg = {}; st.firearms.forEach(function(f){ FIREARMS[f].groups.forEach(function(g){ fg[g] = f; }); });
   if(st.semiAuto && st.firearms.indexOf("rifle") >= 0) fg.pcc = "rifle";
   var extra = classes.filter(function(c){ return !fg[CLS[c].g]; });
-  if(extra.length) add("warn", "CLASS_EXTRA", "Eligible classes " + extra.join(", ") + " do not match the stage firearms.", "Chapter 1, p.17");
+  if(extra.length) add("warn", "CLASS_EXTRA", "Eligible classes " + extra.join(", ") + " do not match the stage firearms.", "Chapter 1, p.15");
   /* RANKING warning (multi-gun stage ranked same class only) removed with class ranking */
-  st.firearms.forEach(function(f){ if(!classes.some(function(c){ return FIREARMS[f].groups.indexOf(CLS[c].g) >= 0; })) add("warn", "CLASS_NONE", "No eligible class is selected for the " + FN(f).toLowerCase() + ".", "Chapter 1, p.17"); });
+  st.firearms.forEach(function(f){ if(!classes.some(function(c){ return FIREARMS[f].groups.indexOf(CLS[c].g) >= 0; })) add("warn", "CLASS_NONE", "No eligible class is selected for the " + FN(f).toLowerCase() + ".", "Chapter 1, p.15"); });
   st.firearms.forEach(function(f){ if(!rb[f] && st.engagements.length) add("warn", "FIREARM_UNUSED", FN(f) + " is ticked but has no engagements.", ""); });
 
   var order = { error: 0, warn: 1, info: 2 };
@@ -1992,6 +2014,7 @@ function renderBrief(){
   h += '<label for="bElig">Eligible line override (optional, printed instead of the automatic text)</label><input id="bElig" data-f="eligibleLabel" value="' + esc(st.eligibleLabel) + '" placeholder="' + esc(eligibleText(st)) + '"></div>';
   /* course of fire */
   h += '<div class="card"><h3>Course of fire</h3><label for="bStart">Start condition</label><textarea id="bStart" data-f="startCondition">' + esc(st.startCondition) + '</textarea>' +
+    (hasLongGun(st) ? '<label for="bLgStart">Long-gun start condition (§5.4.1)</label><select id="bLgStart" data-f="lgStart">' + opt("", "— not set (Condition 3 applies if the brief is silent) —", st.lgStart || "") + Object.keys(LG_START).map(function(k){ return opt(k, LG_START[k].n + " – " + LG_START[k].t, st.lgStart || ""); }).join("") + '</select><p class="small muted" style="margin:2px 0 6px">Condition 1: loaded, chambered, safety on. Condition 3: loaded, chamber empty, action closed, safety on. Empty / staged: unloaded, action open, ammunition staged as briefed. If the COF brief does not specify, Condition 3 applies.</p>' : "") +
     '<label for="bStaging">Firearm staging (e.g. “Shotgun in the SG barrel at SP2”)</label><input id="bStaging" data-f="staging" value="' + esc(st.staging) + '">' +
     '<label for="bProc">Procedure – one step per line (numbered automatically; **bold** allowed)</label><textarea id="bProc" rows="6" data-f="procedure" data-type="lines">' + esc(st.procedure.join("\n")) + '</textarea>' +
     '<label for="bLayout">Layout &amp; props – one bullet per line</label><textarea id="bLayout" rows="3" data-f="layout" data-type="lines">' + esc(st.layout.join("\n")) + '</textarea>' +
@@ -2005,7 +2028,7 @@ function renderBrief(){
       '<td><select data-k="pos">' + (p ? "" : opt("", "(missing)", "")) + posOpts.map(function(x){ return opt(x.id, x.label || TYPES[x.type].n, e.pos); }).join("") + '</select></td>' +
       '<td><select data-k="target">' + (t ? "" : opt("", "(missing)", "")) + tgtOpts.map(function(x){ return opt(x.id, (x.label || "?") + (isNoShoot(x) ? " (NS)" : ""), e.target); }).join("") + '</select></td>' +
       '<td><select data-k="firearm">' + FA_ORDER.map(function(f){ return opt(f, FIREARMS[f].n, e.firearm); }).join("") + '</select></td>' +
-      '<td>' + (e.firearm === "shotgun" ? '<select data-k="ammo" title="Shotgun ammunition: slug = 1 hit, buckshot = 2 best pairs (both 1 rd per cardboard / paper target), birdshot for steel">' + opt("", "Auto – " + AMMO[effAmmo(e, t)], e.ammo || "") + AMMO_ORDER.map(function(a){ return opt(a, AMMO[a], e.ammo || ""); }).join("") + '</select>' : '<span class="muted">–</span>') + '</td>' +
+      '<td>' + (e.firearm === "shotgun" ? '<select data-k="ammo" title="Shotgun ammunition: slug scored by zone (Positive: double points); buckshot = best 2 hits (both 1 rd per cardboard / paper target); loads smaller than SG not permitted on paper">' + opt("", "Auto – " + AMMO[effAmmo(e, t)], e.ammo || "") + AMMO_ORDER.map(function(a){ return opt(a, AMMO[a], e.ammo || ""); }).join("") + '</select>' : '<span class="muted">–</span>') + '</td>' +
       '<td><input class="num" type="number" min="0" data-k="rounds" value="' + (e.rounds == null ? "" : e.rounds) + '"' + (sgPaper(e, t) ? ' placeholder="1" title="Shotgun on cardboard / paper: always 1 round per target"' : "") + '></td>' +
       '<td class="small reqc">' + (t && !isNoShoot(t) ? esc(reqOf(st, t).short) : "–") + '</td>' +
       '<td class="n">' + (p && t ? fmtM(dist(p, t)) : "–") + '</td>' +
@@ -2018,7 +2041,7 @@ function renderBrief(){
     st.firearms.map(function(f){ return '<div><label>' + FIREARMS[f].n + '</label><input data-load="' + f + '" value="' + esc(loadsText(st.loads[f])) + '" placeholder="e.g. 6 + 9"></div>'; }).join("") + '</div></div>';
   /* hit requirements */
   var tgts = st.items.filter(function(x){ return isTarget(x) && !isNoShoot(x); });
-  h += '<div class="card"><h3>Hit requirements per target</h3><p class="small muted" style="margin:0 0 4px">Default: limited stage = all required rounds scored (summed from the engagements); unlimited = best 2 with no cap on shots (falling steel must fall; hanging and LR plates 1 hit; steel torso plate best 2). <b>Shotgun on cardboard / paper: always exactly 1 round per target</b>, limited or not – slug scores 1 hit; buckshot (SG or LG) scores 2 hits, the two best-placed pairs of holes (a pair counts at the lower zone of its two holes). Set the ammunition per engagement above; birdshot is for steel. A target engaged by the shotgun and another firearm scores the other firearm\u2019s hits plus the shotgun hits. An override here changes the hits scored – shotgun rows stay at 1 round. Each required hit not made is a miss.</p>' +
+  h += '<div class="card"><h3>Hit requirements per target</h3><p class="small muted" style="margin:0 0 4px">Default: limited stage = all required rounds scored (summed from the engagements); unlimited = best 2 with no cap on shots (falling steel must fall; hanging and LR plates 1 hit; steel torso plate best 2). <b>Shotgun on cardboard / paper: always exactly 1 round per target</b>, limited or not – slug is scored by zone (Positive model: double points); buckshot (SG or LG) scores the best 2 hits, a hit being a group of at least 2 pellets. Set the ammunition per engagement above; loads smaller than SG are not permitted on paper. Targets with a no-shoot or hostage must be engaged with slugs. A target engaged by the shotgun and another firearm scores the other firearm\u2019s hits plus the shotgun hits. An override here changes the hits scored – shotgun rows stay at 1 round. Each required hit not made is a miss.</p>' +
     '<table class="eng" id="reqTable"><thead><tr><th>Target</th><th>Rds</th><th>Requirement</th><th>N</th><th>Description (custom)</th><th>Result</th></tr></thead><tbody>';
   tgts.forEach(function(t){
     var r = reqOf(st, t), o = st.req[t.id] || {}, tr = r.rounds, dflt = defaultReq(st, t);
@@ -2042,9 +2065,8 @@ function renderBrief(){
   /* penalties & md notes */
   var P = st.penalties;
   h += '<div class="card"><h3>Penalties briefed</h3>' +
-    '<label class="inl"><input type="checkbox" data-pen="procedural"' + (P.procedural ? " checked" : "") + '> Procedural: +3 s / −3 pts per occurrence (§4.4.2)</label>' +
-    '<label class="inl"><input type="checkbox" data-pen="tactical"' + (P.tactical ? " checked" : "") + '> Tactical / fieldcraft: +3 s / −3 pts (§4.4.3)</label>' +
-    '<label class="inl"><input type="checkbox" data-pen="noshoot"' + (P.noshoot ? " checked" : "") + '> No-shoot / hostage: +7 s / −7 pts per hit (§4.4.4)</label>' +
+    '<label class="inl"><input type="checkbox" data-pen="procedural"' + (P.procedural ? " checked" : "") + '> Procedural: +3 s / −3 pts per occurrence; extra shots at a limited target per extra shot (§4.4.2)</label>' +
+    '<label class="inl"><input type="checkbox" data-pen="noshoot"' + (P.noshoot ? " checked" : "") + '> No-shoot / hostage: +7 s / −7 pts per hit; shotgun pellets each count (§4.4.3)</label>' +
     '<label for="bPenOther">Other penalties or modifications (briefed)</label><input id="bPenOther" data-pen-other value="' + esc(P.other || "") + '"></div>';
   h += '<div class="card"><h3>Match Director notes</h3><label for="bMD">One note per line – rulebook gaps and decisions to brief (printed in the yellow box). Mention target labels (e.g. “T1-T3”) when you brief non-default hits.</label><textarea id="bMD" rows="5" data-f="mdNotes" data-type="lines">' + esc(st.mdNotes.join("\n")) + '</textarea></div>';
   $("briefForm").innerHTML = h;
@@ -2135,14 +2157,17 @@ function onBriefClick(ev){
 function renderSettings(){
   if(ui.tab !== "settings") return; var S = state.settings;
   $("settingsForm").innerHTML = '<div class="card mdset"><h3>MD settings <span class="tag-md">NOT RULES</span></h3><p class="small">Host-range and Match Director settings for the whole match, labelled as such wherever they are used.</p>' +
-    '<label class="inl" style="margin-top:6px"><input type="checkbox" data-s="safeAngleOn" data-bool' + (S.safeAngleOn ? " checked" : "") + '> <b>Host range: 180 rule</b> – an engagement line more than</label><input id="sAngle" type="number" min="1" max="180" step="5" style="width:90px" data-s="safeAngle" data-num value="' + S.safeAngle + '"> ° either side of the stage’s downrange direction is an <b>error</b>. SWPC uses the 180 rule (90° each side). Downrange is set per stage in the Stage brief. The Spectre rulebook defers safe angles to the host range (§5.4.2, p.76).' +
+    '<label class="inl" style="margin-top:6px"><input type="checkbox" data-s="safeAngleOn" data-bool' + (S.safeAngleOn ? " checked" : "") + '> <b>Host range: 180 rule</b> – an engagement line more than</label><input id="sAngle" type="number" min="1" max="180" step="5" style="width:90px" data-s="safeAngle" data-num value="' + S.safeAngle + '"> ° either side of the stage’s downrange direction is an <b>error</b>. SWPC uses the 180 rule (90° each side). Downrange is set per stage in the Stage brief. The rulebook safe angle is the 180° plane; the MD or host range may set a narrower angle for a COF (§5.4.2, p.81).' +
     '<div class="btnrow" style="margin-top:8px"><button data-sact="reset">Restore defaults</button></div></div>' +
     '<div class="card"><h3>Confirmed club rules (fixed)</h3><ul class="small">' +
     '<li><b>Zones:</b> IPSC A / C / D = HZ / PZ1 / PZ2. IDPA down-0 / down-1 / down-3 = HZ / PZ1 / PZ2. Body-and-head cardboard targets are scored like IDPA. Values come from the scoring model: positive HZ +7, PZ1 +3, PZ2 +1, miss −7; negative HZ +0 s, PZ1 +1 s, PZ2 +3 s, miss +7 s.</li>' +
     '<li><b>PCC on steel:</b> 15 m minimum.</li>' +
-    '<li><b>Hit requirements:</b> limited stages score all required rounds per target by default; unlimited stages default to best 2 with no shot cap. Each required hit not made is a miss.</li>' +
-    '<li><b>Ranking:</b> every stage uses one open ranking for everyone.</li>' +
-    '<li><b>Semi-Auto Rifle classes:</b> ' + SEMI_AUTO.join(", ") + ' (Modern, Legacy, PCC).</li></ul></div>';
+    '<li><b>Hit requirements:</b> limited COFs fire exactly the designated shots and score every designated shot; extra shots are a procedural per extra shot. Unlimited COFs allow make-up shots and score the best designated hits (default best 2). A designated hit outside its area (e.g. a head shot in the body) is a miss.</li>' +
+    '<li><b>Shotgun:</b> cardboard / paper is 1 round per target. Buckshot: a hit is a group of at least 2 pellets; best 2 hits scored. Slug: scored by zone; Positive model doubles the points. Loads smaller than SG are not permitted on paper. Targets with a no-shoot or hostage are engaged with slugs.</li>' +
+    '<li><b>Ranking:</b> every stage uses one open ranking for everyone. Match results follow §4.7 (overall total; separate handgun ranking on multi-gun matches; class rankings only for classes with 3 or more ranked competitors; DNF not ranked).</li>' +
+    '<li><b>Semi-Auto Rifle classes:</b> ' + SEMI_AUTO.join(", ") + ' (Modern, Legacy, PCC). Modern rifle classes are SMR, EMR, SMC and EMC; Modern and Legacy rifle / carbine classes are distinguished by barrel length only.</li>' +
+    '<li><b>Compact pistol:</b> length 170–190 mm (and height 120–138 mm). Service is any pistol exceeding height 138 mm or length 190 mm.</li>' +
+    '<li><b>Intermediate calibre:</b> the closed list in Appendix A. Any other centrefire rifle cartridge is Full Power unless the MD approves it as Intermediate before the match.</li></ul></div>';
 }
 function onSettingsChange(ev){
   var el = ev.target, k = el.getAttribute("data-s"); if(!k) return;
@@ -2175,11 +2200,11 @@ function eligibleDetail(st){
 var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 function dateLong(iso){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? (+m[3]) + " " + MONTHS[+m[2] - 1] + " " + m[1] : (iso || ""); }
 function dateShort(iso){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? (+m[3]) + " " + MONTHS[+m[2] - 1].slice(0, 3) + " " + m[1] : (iso || ""); }
-var RULES_NAME = "Spectre Tactical Shooting - Rules, Classes and Divisions, 2nd Edition (effective 2026)";
+var RULES_NAME = "Spectre Tactical Shooting - Rules, Classes and Divisions, Third Edition (Effective 2027)";
 function footer(n, N){
   var M = state.match;
   return '<div class="pfoot"><div>Spectre Tactical Shooting | Stage Designs | ' + esc(M.venue) + ' | Designer: ' + esc(M.designer) + ' | ' + esc(dateShort(M.date)) +
-    '<i>Rule references: ' + esc(RULES_NAME.replace(" (effective 2026)", " (2026)")) + '. “p.” = printed footer page number of the rulebook.</i></div><div class="pno">Page ' + n + ' of ' + N + '<i>Stage Designer ' + APP_VERSION + '</i></div></div>';
+    '<i>Rule references: ' + esc(RULES_NAME.replace(" (Effective 2027)", " (2027)")) + '. “p.” = printed footer page number of the rulebook.</i></div><div class="pno">Page ' + n + ' of ' + N + '<i>Stage Designer ' + APP_VERSION + '</i></div></div>';
 }
 function labelRanges(labels){
   var groups = {}, order = [];
@@ -2255,23 +2280,26 @@ function overviewPage(n, N){
   h += '<tr class="tot"><td></td><td>Match total</td><td></td><td>' + esc(tt || "–") + '</td><td></td><td></td><td>' + (allLimited ? "All stages are limited" : "") + '</td></tr></tbody></table>';
   /* common conditions */
   var mu = modelsUsed(), li = [];
-  var mtxt = { negative: "<b>Negative model</b> against a shot timer (§4.1.2 / §4.2.4, p.60-64): score = elapsed time plus added seconds. Lowest score wins.",
-    positive: "<b>Positive model</b> with a Par Time (§4.1.1 / §4.2.1, p.60-61): points for hits, minus misses and penalties, plus any cover bonus. Highest score wins; targets unengaged at Par Time are misses.",
-    lr: "<b>Long-Range model</b> (§4.3, p.65-67): ranked by most confirmed hits, then fewest shots, then time within any Par Time.",
-    qs: "<b>Qualification standard</b> (§3.3, p.51-52): scoring and pass criteria as per the standard, briefed before the qualification." };
+  var mtxt = { negative: "<b>Negative model</b> against a shot timer (§4.1.2 / §4.2.4, p.57 / p.65): score = elapsed time plus added seconds. Lowest score wins.",
+    positive: "<b>Positive model</b> with a Par Time (§4.1.1 / §4.2.1, p.57-58): points for hits, minus misses and penalties, plus any cover bonus. Highest score wins; targets unengaged at Par Time are misses.",
+    lr: "<b>Long-Range model</b> (§4.3, p.66-67): ranked by most confirmed hits, then fewest shots, then time within any Par Time.",
+    qs: "<b>Qualification standard</b> (§3.3, p.48-49): scoring and pass criteria as per the standard, briefed before the qualification." };
   Object.keys(mu).forEach(function(m){ li.push("<b>Scoring</b> (" + listNos(mu[m]) + "): " + mtxt[m]); });
   var cov = state.stages.filter(function(s){ return s.cover; }).map(stageNo), par = state.stages.filter(function(s){ return +s.parTime > 0; });
   li.push("<b>Use of cover</b>: " + (cov.length ? "bonus applied on " + listNos(cov) + " (§4.2.3, p.63-64)" + (function(){ var ci = state.stages.filter(function(s){ return s.cover && s.coverItems != null; }); return ci.length ? "; cover items: " + ci.map(function(s){ return "stage " + stageNo(s) + " " + s.coverItems; }).join(", ") : ""; })() + "." : "<b>no use-of-cover bonus</b> on these stages.") + " " + (par.length ? "Par Time: " + par.map(function(s){ return "stage " + stageNo(s) + " " + s.parTime + " s"; }).join(", ") + "." : "<b>No Par Time.</b>") + " Scoring values are on page 2 and repeated on each stage page.");
   var lim = state.stages.filter(function(s){ return s.limited; }).map(stageNo);
-  if(lim.length) li.push("<b>Limited stages</b> (" + listNos(lim) + "): fixed round count with no make-up shots. Firing more rounds than permitted at a limited target is a procedural penalty of <b>+3 s / −3 pts per occurrence</b> (§4.4.2, p.68).");
-  li.push("<b>Start signal:</b> the buzzer (shot timer). <b>“Loaded and ready”</b> = the start condition the Match Director (MD) briefs for the class (holster, chambered or unchambered carry, as the Firearm Class rules allow; §1.1 p.18, §5.4).");
+  if(lim.length) li.push("<b>Limited stages</b> (" + listNos(lim) + "): the competitor fires exactly the designated number of shots at each target and every designated shot is scored. Each extra shot is a procedural penalty of <b>+3 s / −3 pts per extra shot</b>; the best designated hits are still scored, and a round fired as an extra shot is not available for later targets (§4.2.2, p.59; §4.4.2, p.68).");
+  li.push("<b>Start signal:</b> the buzzer (shot timer). <b>“Loaded and ready”</b> = the start condition the Match Director (MD) briefs for the class (holster, chambered or unchambered carry, as the Firearm Class rules allow; §1.1 p.17, §5.4). Long guns start in Condition 1, Condition 3, or Empty / staged as briefed; if the brief is silent, Condition 3 applies (§5.4.1, p.80).");
   var steelSt = state.stages.filter(function(s){ return s.items.some(isSteel); }).map(stageNo);
-  li.push("<b>Targets:</b> cardboard IPSC-, IDPA- and body-and-head-type targets (App. B1, p.82)." + (steelSt.length ? " Steel on " + listNos(steelSt) + ", subject to the Steel Target Safety Rule (p.45)." : ""));
-  li.push("<b>Ammunition:</b> handgun ammunition must meet Minor PF (min. 125) or Major PF (min. 165); PF = bullet mass (gr) x velocity (fps) / 1000 (§2.1, p.44). Prohibited ammunition: §5.8.");
+  li.push("<b>Targets:</b> cardboard IPSC-, IDPA- and body-and-head-type targets (App. B1, p.88)." + (steelSt.length ? " Steel on " + listNos(steelSt) + ", subject to the Steel Target Safety Rule (p.42)." : ""));
+  li.push("<b>Ammunition:</b> handgun ammunition must meet Minor PF (min. 125) or Major PF (min. 165); PF = bullet mass (gr) x velocity (fps) / 1000 (§2.1, p.41). Rifle Intermediate calibre is the closed list in Appendix A (p.87); any other centrefire rifle cartridge is Full Power unless the MD approves it as Intermediate before the match (§2.2, p.41). Prohibited ammunition: §5.8, p.83.");
   var trSt = state.stages.filter(function(s){ return s.transitions.length; }).map(stageNo);
-  if(trSt.length) li.push("<b>Firearm transitions</b> on " + listNos(trSt) + ": only by the briefed method (page 2). <b>Transitioning with a loaded long gun is a DQ</b> (§3.6.2, p.58).");
-  li.push("<b>Authority:</b> the MD has final authority over COF design and briefing, firearm suitability and scoring interpretation (p.15). Host-range rules and Range Officer (RO) instructions take precedence. Safety outranks everything else (p.16).");
-  li.push("<b>Penalty briefing:</b> the MD must brief which penalties apply before the COF. Penalties that were not clearly briefed cannot be applied retroactively (§4.4.5, p.69). Read the <b>Match Director notes</b> on each stage page before the match.");
+  if(trSt.length) li.push("<b>Firearm transitions</b> on " + listNos(trSt) + ": only by the briefed method (page 2). <b>Transitioning with a loaded long gun is a DQ</b> (§3.6.2, p.54).");
+  if(state.stages.some(function(s){ return s.firearms.length > 1; })) li.push("<b>Same firearm:</b> the same firearm and sighting system are used for all COFs of a match; in a multi-gun match this applies separately to each firearm type (§4.5, p.70).");
+  li.push("<b>Authority:</b> the MD has final authority over COF design and briefing, firearm suitability and scoring interpretation (p.13). Host-range rules and Range Officer (RO) instructions take precedence. Safety outranks everything else (p.14).");
+  li.push("<b>Penalty briefing:</b> the MD must brief which penalties apply before the COF. Penalties that were not clearly briefed cannot be applied retroactively (§4.4.4, p.69). Read the <b>Match Director notes</b> on each stage page before the match.");
+  li.push("<b>Spectators and observers</b> remain behind the marked spectator line, obey RO instructions, do not handle firearms or coach during a COF, do not interfere with competitors or officials, and wear eye and ear protection (§6.7, p.85).");
+  li.push("<b>Did Not Finish:</b> a competitor who starts but does not complete a timer COF is DNF for that COF, receives no score, and is not ranked in the overall or combined results. Completed COFs still stand. Par Time expiry and DQ are scored separately (§4.2.5, p.65; §4.7.5, p.76).");
   h += '<h4>Common conditions (all stages)</h4><ul>' + li.map(function(x){ return "<li>" + x + "</li>"; }).join("") + '</ul>';
   /* key */
   var key = [["ipsc","IPSC target"],["idpa","IDPA target"],["bh","Body-and-head target"],["qit","FBI QIT-99 – scored per qualification standard"],["steel_fall","Falling steel plate"],["steel_hang","Hanging steel"],["popper","Popper"],["steel_torso","Steel torso plate (multi-hit)"],["sp","Shooting position (SP)"],["cone","Cone (shooting position)"],["barrel","Dump barrel (transition)"],["start","Start position"],["cbarrel","Barrel (blue) – single, ≈0.9 m, low cover"]];
@@ -2296,63 +2324,64 @@ function scoreRows(models){
 /* match scoring page: shotgun ammunition rules (slug / buckshot pairs / birdshot) */
 function shotgunRules(){
   var bst = state.stages.filter(function(s){ return sgSummary(s).some(function(x){ return /buckshot/.test(x); }); }).map(stageNo);
-  return '<div class="sgbox" data-scoring="shotgun"><p><b>Shotgun on cardboard / paper</b> (MD standard, SWPC): <b>exactly 1 round per target</b>, limited or unlimited. <b>Slug</b> = 1 hit. <b>Buckshot</b> (SG small game / LG large game) = <b>2 hits – the 2 best pairs</b>: pair the pellet holes, best-placed first; each pair scores at the <b>lower</b> zone of its two holes. Examples: 9 holes with 4 in the HZ = <b>2 HZ hits</b>; 3 HZ + 5 PZ1 + 1 PZ2 = <b>1 HZ hit + 1 PZ1 hit</b>. <b>Birdshot</b>: steel only. ' + (bst.length ? "Buckshot targets on " + listNos(bst) + ". " : "") + 'A target also engaged by another firearm scores that firearm\u2019s hits plus the shotgun hits.</p></div>';
+  return '<div class="sgbox" data-scoring="shotgun"><p><b>Shotgun on cardboard / paper</b> (§4.2.2.3, p.61-62): <b>exactly 1 round per target</b>. Recommended load is SG or LG buckshot; slugs are permitted; loads smaller than SG (such as AAA) are not permitted. A shotgun <b>hit</b> is a group of at least two pellets impacting together; a single isolated pellet is not a hit. The <b>best two hits</b> are scored by the zone of the group (HZ +0 s / +7 pts; PZ I +1 s / +3 pts; PZ II +3 s / +1 pt). Fewer than two hits: each hit not achieved is a miss. Examples: two groups in HZ = 0 &amp; 0; one HZ and one PZ I = 0 &amp; +1; one PZ II and no second group = +3 &amp; miss. <b>Slug:</b> one slug, no second hit required, scored by the zone it strikes; Negative model applies the zone penalty once; Positive model doubles the points for that zone. A target with a no-shoot or hostage is engaged with slugs (Shotgun Target Design Rule, p.42). Each pellet on a no-shoot / hostage is +7 s / −7 pts, with no maximum. ' + (bst.length ? "Buckshot targets on " + listNos(bst) + ". " : "") + 'A target also engaged by another firearm scores that firearm\u2019s hits plus the shotgun hits.</p></div>';
 }
 function scoringPage(n, N){
   var mu = modelsUsed(), models = Object.keys(mu), R = scoreRows(models), S = state.settings, cols = R.cols;
   var heads = cols.map(function(m){ return "<th>" + MODELS[m].n + " scoring</th>"; }).join("");
   var tag = cols.map(function(m){ return m === "negative" ? "NEGATIVE MODEL | SHOT TIMER | LOWEST WINS" : "POSITIVE MODEL | PAR TIME | HIGHEST WINS"; }).join(" · ");
   var h = '<div class="page" data-page="scoring" data-label="the scoring page (page 2)"><div class="sbar"><b>SCORING &amp; PENALTIES - ALL STAGES</b><span>' + esc(tag || "SPECIAL SCORING") + '</span></div>';
-  h += '<h4>1. Score calculation (§4.2.4, p.64)</h4>';
-  if(mu.negative) h += '<p><b>Negative model</b> (' + listNos(mu.negative) + '): stage score = elapsed time + seconds added for Peripheral Zone hits + 7 s per miss + penalties − any use-of-cover bonus. Under the Negative model each point is one second added to the time (p.62).</p>';
-  if(mu.positive) h += '<p><b>Positive model</b> (' + listNos(mu.positive) + '): stage score = points for Hit Zone and Peripheral Zone hits − 7 points per miss − penalties + any use-of-cover bonus, under a Par Time (§4.1.1, §4.2.1). Targets not engaged when Par Time expires are scored as two misses each.</p>';
-  if(mu.lr) h += '<p><b>Long-Range model</b> (' + listNos(mu.lr) + '): steel only; ranking by (1) most confirmed hits, (2) fewest shots fired, (3) completion time within Par Time. Max 2 shots per plate unless briefed; shots after Par Time do not count (§4.3, p.65-67).</p>' +
-    '<table><thead><tr><th>LR scoring (§4.3)</th><th>Rule</th><th>Ref.</th></tr></thead><tbody><tr><td>Hit</td><td>Audible or clearly visible reaction, RO-confirmed; 1 hit per plate</td><td>§4.3.1, p.65</td></tr><tr><td>Shots per target</td><td>Max 2 per plate unless briefed</td><td>§4.3.2, p.65</td></tr><tr><td>Ranking</td><td>Most hits, fewest shots, then time</td><td>§4.3.3, p.65</td></tr><tr><td>Par Time</td><td>Shots after expiry do not count; unengaged targets are misses</td><td>§4.3.4, p.66</td></tr></tbody></table>';
+  h += '<h4>1. Score calculation (§4.2.4, p.65)</h4>';
+  if(mu.negative) h += '<p><b>Negative model</b> (' + listNos(mu.negative) + '): Final COF Score = Time + 1(PZ I) + 3(PZ II) + 7(Misses) + 7(No-shoots) + 3(Procedurals) − Cover bonus. An unengaged target counts as two misses. For shotguns, each pellet on a no-shoot or hostage counts as one no-shoot, and a slug is counted once by zone. The cover bonus applies only where the COF brief states it.</p>';
+  if(mu.positive) h += '<p><b>Positive model</b> (' + listNos(mu.positive) + '): Final COF Score = Points from HZ and PZ hits − 7 points per miss − 7(No-shoots) − 3(Procedurals) + Use of Cover bonus, under a Par Time (§4.1.1, §4.2.1). Targets not engaged when Par Time expires are scored as two misses each. Slug hits count double points.</p>';
+  if(mu.lr) h += '<p><b>Long-Range model</b> (' + listNos(mu.lr) + '): steel only; ranking by (1) most confirmed hits, (2) fewest shots fired, (3) completion time within Par Time. Max 2 shots per plate unless briefed; shots after Par Time do not count (§4.3, p.66-67).</p>' +
+    '<table><thead><tr><th>LR scoring (§4.3)</th><th>Rule</th><th>Ref.</th></tr></thead><tbody><tr><td>Hit</td><td>Audible or clearly visible reaction, RO-confirmed; 1 hit per plate</td><td>§4.3.1, p.66</td></tr><tr><td>Shots per target</td><td>Max 2 per plate unless briefed</td><td>§4.3.2, p.66</td></tr><tr><td>Ranking</td><td>Most hits, fewest shots, then time</td><td>§4.3.3, p.66</td></tr><tr><td>Par Time</td><td>Shots after expiry do not count; unengaged targets are misses</td><td>§4.3.4, p.67</td></tr></tbody></table>';
   if(mu.qs){ var qsd = state.stages.filter(function(s){ return s.scoring === "qs" && s.qualStd; }).map(function(s){ return "stage " + stageNo(s) + ": " + s.qualStd; });
-    h += '<p><b>Qualification standard</b> (' + listNos(mu.qs) + '): pass / fail, minimum score or time standard as briefed; criteria and pass requirements are briefed before the qualification (§3.3, p.51-52).' + (qsd.length ? " Standards: " + esc(qsd.join("; ")) + "." : "") + '</p>'; }
+    h += '<p><b>Qualification standard</b> (' + listNos(mu.qs) + '): pass / fail, minimum score or time standard as briefed; criteria and pass requirements are briefed before the qualification (§3.3, p.48-49).' + (qsd.length ? " Standards: " + esc(qsd.join("; ")) + "." : "") + '</p>'; }
   var qitSt = state.stages.filter(function(s){ return s.items.some(function(i){ return isQual(i.type); }); }).map(stageNo);
   if(qitSt.length) h += '<p><b>FBI QIT-99</b> (' + listNos(qitSt) + '): ' + esc(QUAL_ZONE_TEXT) + ' – no fixed HZ/PZ1/PZ2 mapping; the stage page names the standard.</p>';
   var parSt = state.stages.filter(function(s){ return +s.parTime > 0; });
-  if(parSt.length) h += '<p><b>Par Times:</b> ' + esc(parSt.map(function(s){ return "stage " + stageNo(s) + " " + s.parTime + " s"; }).join(", ")) + '. Shots fired after the Par Time do not count; targets not engaged are scored as misses (§4.2.1, p.61).</p>';
+  if(parSt.length) h += '<p><b>Par Times:</b> ' + esc(parSt.map(function(s){ return "stage " + stageNo(s) + " " + s.parTime + " s"; }).join(", ")) + '. If Par Time expires without completing the COF, targets not engaged are scored as two misses each (§4.2.1 / §4.2.4, p.58 / p.65).</p>';
+  h += '<p><b>Did Not Finish (§4.2.5, p.65):</b> a competitor who starts but does not complete a timer COF is DNF for that COF, receives no score, and is not ranked in the overall or combined results. Completed COFs still stand. This does not apply to Par Time expiry or disqualification.</p>';
+  h += '<p><b>Match results (§4.7, p.76):</b> all COFs in a ranked match use the same scoring model. The match total is the sum of every COF score (lowest wins on Negative; highest on Positive). Multi-gun matches also publish a Handgun ranking from handgun-only COFs. Class rankings are published only for classes with three or more ranked competitors. Ties: most Hit Zone hits, otherwise shared rank. DNF on any counted COF is not ranked in that result.</p>';
   h += '<table class="sumtab" data-scoring="summary"><thead><tr><th>Stage</th><th>Model</th><th>Type</th><th>Ranking</th><th>Par Time</th><th>Cover bonus</th><th>Hit requirements (non-default)</th><th>No-shoots</th></tr></thead><tbody>' +
     state.stages.map(function(st){ var ex = reqExceptions(st), ns = noShoots(st);
       return '<tr><td><b>' + stageNo(st) + '</b> ' + esc(st.title) + '</td><td>' + esc(MODELS[st.scoring].n) + '</td><td>' + (st.limited ? "Limited" : "Unlimited") + '</td><td>' + (stageRanking(st) === "open" ? "Open" : "By class") + '</td><td>' + (+st.parTime > 0 ? st.parTime + " s" : "–") + '</td><td>' + (st.scoring === "negative" || st.scoring === "positive" ? (st.cover ? "Yes" + (st.coverItems != null ? " (" + st.coverItems + " items)" : "") : "No") : "–") + '</td><td>' + (ex.length || sgSummary(st).length ? esc(ex.concat(sgSummary(st).map(function(x){ return "shotgun " + x; })).join(" · ")) : "Default (" + (st.limited ? "all engaged rounds" : "best 2") + ")") + '</td><td>' + (ns.length ? esc(ns.map(function(x){ return x.label; }).join(", ")) : "–") + '</td></tr>'; }).join("") + '</tbody></table>';
   if(cols.length){
     var zt = zoneTypesUsed(state.stages);
-    h += '<h4>2. Paper and cardboard targets (§4.2.2, p.61-62)</h4><table><thead><tr><th>Zone / result</th>' + zoneHeads(zt) + heads + '<th>Note</th></tr></thead><tbody>' +
-      '<tr><td>Hit Zone (HZ)</td>' + zoneCell(zt, "hz") + R.v("+0 s", "+7 pts") + '<td>§4.2.2, p.61-62</td></tr>' +
-      '<tr><td>Peripheral Zone 1 (PZ1)</td>' + zoneCell(zt, "pz1") + R.v("+1 s", "+3 pts") + '<td>p.62</td></tr>' +
-      '<tr><td>Peripheral Zone 2 (PZ2)</td>' + zoneCell(zt, "pz2") + R.v("+3 s", "+1 pt") + '<td>p.62</td></tr>' +
-      '<tr><td>Miss</td>' + zt.map(function(){ return "<td>–</td>"; }).join("") + R.v("+7 s", "−7 pts") + '<td>Each required hit not made is a miss (p.62)</td></tr>' +
-      '<tr><td>Target not engaged</td>' + zt.map(function(){ return "<td></td>"; }).join("") + R.v("2 misses (+14 s)", "2 misses (−14 pts)") + '<td>§4.2.4, p.64 (or the target’s required hits as misses)</td></tr>' +
-      '</tbody></table><p style="margin-top:1mm">Any target type can be used with either model: the type only maps its zones to HZ / PZ1 / PZ2, the model sets the values. <b>Hit requirements</b> are set per target; exceptions to the default are listed above and in each stage\u2019s Scoring strip and round count: limited stages score all required rounds by default; unlimited stages default to best 2 with no cap on shots (§4.2.2, p.61; shotgun: see below). Each required hit not made is a miss.</p>' + (state.stages.some(function(s){ return s.engagements.some(function(e){ return e.firearm === "shotgun"; }); }) ? shotgunRules() : "");
+    h += '<h4>2. Paper and cardboard targets (§4.2.2, p.58-59)</h4><table><thead><tr><th>Zone / result</th>' + zoneHeads(zt) + heads + '<th>Note</th></tr></thead><tbody>' +
+      '<tr><td>Hit Zone (HZ)</td>' + zoneCell(zt, "hz") + R.v("+0 s", "+7 pts") + '<td>§4.2.2, p.59</td></tr>' +
+      '<tr><td>Peripheral Zone 1 (PZ1)</td>' + zoneCell(zt, "pz1") + R.v("+1 s", "+3 pts") + '<td>p.59</td></tr>' +
+      '<tr><td>Peripheral Zone 2 (PZ2)</td>' + zoneCell(zt, "pz2") + R.v("+3 s", "+1 pt") + '<td>p.59</td></tr>' +
+      '<tr><td>Miss</td>' + zt.map(function(){ return "<td>–</td>"; }).join("") + R.v("+7 s", "−7 pts") + '<td>Each required hit not made is a miss (p.59). A designated hit outside its area is a miss</td></tr>' +
+      '<tr><td>Target not engaged</td>' + zt.map(function(){ return "<td></td>"; }).join("") + R.v("2 misses (+14 s)", "2 misses (−14 pts)") + '<td>§4.2.4, p.65</td></tr>' +
+      '</tbody></table><p style="margin-top:1mm">Any target type can be used with either model: the type only maps its zones to HZ / PZ1 / PZ2, the model sets the values. <b>Hit requirements</b> are set per target. Limited COF: fire exactly the designated shots; every designated shot is scored; extra shots are a procedural per extra shot. Unlimited COF: make-up shots permitted; best designated hits scored (default best 2) (§4.2.2, p.58-59; shotgun: see below).</p>' + (state.stages.some(function(s){ return s.engagements.some(function(e){ return e.firearm === "shotgun"; }); }) ? shotgunRules() : "");
     var stl = allSteelTypes();
     if(Object.keys(stl).length){
       h += '<h4>3. Steel targets</h4><table><thead><tr><th>Target type</th><th>Result</th>' + heads + '<th>Reference / note</th></tr></thead><tbody>';
-      if(stl.steel_fall || stl.popper) h += '<tr><td>Falling steel / popper</td><td>Knocked down</td>' + R.v("+0 s", "+7 pts") + '<td>§4.2.2.1, p.62. Also a hit if displaced so it cannot reasonably be re-engaged</td></tr><tr><td>Falling steel / popper</td><td>Left standing</td>' + R.v("+7 s per plate", "−7 pts per plate") + '<td>Engage until down unless Par Time or the COF ammunition limit prevents it (p.62)</td></tr>';
-      if(stl.steel_hang || stl.lr_plate) h += '<tr><td>Hanging steel' + (stl.lr_plate ? " / LR plate" : "") + '</td><td>1 hit on the plate</td>' + R.v("+0 s", "+7 pts") + '<td>§4.2.2.2, p.62-63: the whole plate is the Hit Zone. MD standard: 1 round, 1 hit</td></tr><tr><td>Hanging steel' + (stl.lr_plate ? " / LR plate" : "") + '</td><td>Miss (plate not hit)</td>' + R.v("+7 s", "−7 pts") + '<td>p.63. ROs call and record hits</td></tr>';
-      if(stl.steel_torso) h += '<tr><td>Steel torso plate</td><td>HZ hit / PZ hit (briefed painted zone; otherwise the whole plate is HZ)</td>' + R.v("+0 s / +1 s", "+7 / +3 pts") + '<td>§4.2.2.2, p.62-63. Hits as set per target (default Best 2; limited stage: all engaged rounds)</td></tr><tr><td>Steel torso plate</td><td>Miss (each required hit not made)</td>' + R.v("+7 s", "−7 pts") + '<td>p.63</td></tr>';
-      h += '</tbody></table><p style="margin-top:1mm">Calibration: a 9x19 mm 124 gr bullet at approx. 1000 fps must reliably knock falling steel down (p.62). Steel Target Safety Rule (p.45): steel may be engaged only once the MD has confirmed firearm and class, calibre category, distance and target construction. “When in doubt, steel targets must not be engaged.” Minimum distance on steel (CQ / DB / BL): shotgun 10 m, handgun 15 m, rifle 50 m (p.46 / p.49 / p.53); PCC 15 m (SWPC club rule).</p>';
+      if(stl.steel_fall || stl.popper) h += '<tr><td>Falling steel / popper</td><td>Knocked down</td>' + R.v("+0 s", "+7 pts") + '<td>§4.2.2.1, p.60. Also a hit if displaced so it cannot reasonably be re-engaged</td></tr><tr><td>Falling steel / popper</td><td>Engaged but left standing</td>' + R.v("+7 s per plate (1 miss)", "−7 pts per plate") + '<td>Scorers record that the plate was engaged (p.60)</td></tr><tr><td>Falling steel / popper</td><td>Not engaged</td>' + R.v("+14 s per plate (2 misses)", "−14 pts per plate") + '<td>Failure to engage, as for paper targets (p.60)</td></tr>';
+      if(stl.steel_hang || stl.lr_plate) h += '<tr><td>Hanging steel' + (stl.lr_plate ? " / LR plate" : "") + '</td><td>1 hit on the plate</td>' + R.v("+0 s", "+7 pts") + '<td>§4.2.2.2, p.61: the whole plate is the Hit Zone unless a painted zone is briefed. MD standard: 1 round, 1 hit (rulebook default is 2 hits unless the MD specifies otherwise)</td></tr><tr><td>Hanging steel' + (stl.lr_plate ? " / LR plate" : "") + '</td><td>Miss (plate not hit)</td>' + R.v("+7 s", "−7 pts") + '<td>p.61. ROs call and record hits</td></tr>';
+      if(stl.steel_torso) h += '<tr><td>Steel torso plate</td><td>HZ hit / PZ hit (briefed painted zone; otherwise the whole plate is HZ)</td>' + R.v("+0 s / +1 s", "+7 / +3 pts") + '<td>§4.2.2.2, p.61. Hits as set per target (default Best 2; limited stage: all engaged rounds)</td></tr><tr><td>Steel torso plate</td><td>Miss (each required hit not made)</td>' + R.v("+7 s", "−7 pts") + '<td>p.61</td></tr>';
+      h += '</tbody></table><p style="margin-top:1mm">Calibration: a 9x19 mm 124 gr bullet at approx. 1000 fps must reliably knock falling steel down (p.61). Steel Target Safety Rule (p.42): steel may be engaged only once the MD has confirmed firearm and class, calibre category, distance and target construction. “When in doubt, steel targets must not be engaged.” Minimum distance on steel (CQ / DB / BL): shotgun 10 m, handgun 15 m, rifle 50 m (p.44 / p.46 / p.50); PCC 15 m (SWPC club rule).</p>';
     }
-    h += '<h4>' + (Object.keys(stl).length ? "4" : "3") + '. Penalties (§4.4, p.67-69)</h4><table><thead><tr><th>Penalty</th>' + heads + '<th>Typical triggers</th></tr></thead><tbody>' +
-      '<tr><td>Procedural (§4.4.2, p.68)</td>' + R.v("+3 s per occurrence", "−3 pts per occurrence") + '<td>More rounds than permitted at a limited target; wrong position where positions are defined; out of sequence where a sequence is mandated; not following a briefed reload or transition requirement</td></tr>' +
-      '<tr><td>Tactical / fieldcraft (§4.4.3, p.68)</td>' + R.v("+3 s each", "−3 pts each") + '<td>Failing to manage equipment in line with division intent; wilfully not using cover when necessary. Unengaged targets also score as misses</td></tr>' +
-      '<tr><td>No-shoot / hostage (§4.4.4, p.69)</td>' + R.v("+7 s per hit", "−7 pts per hit") + '<td>Hits do not cancel valid hits</td></tr>' +
-      '<tr><td>Unsafe handling (§4.6, p.72-74)</td>' + cols.map(function(){ return "<td><b>Disqualification</b></td>"; }).join("") + '<td>E.g. dropping a loaded firearm, or an unloaded one during a COF; finger in the trigger guard while reloading or moving; transitioning with a loaded long gun (§3.6.2, p.58)</td></tr>';
-    if(state.stages.some(function(s){ return s.cover; })) h += '<tr><td>Use of cover bonus, per use (§4.2.3, p.63)</td>' + R.v("−1 s imperfect / −2 s good", "+3 imperfect / +6 good") + '<td>No use of cover: no bonus. RO rates each discrete use of cover</td></tr>';
-    h += '</tbody></table><p>Penalties carry a presumption of good faith and the benefit of reasonable doubt (§4.4.1 / §4.4.6). Penalties that were not briefed cannot be applied retroactively (§4.4.5, p.69).</p>';
+    h += '<h4>' + (Object.keys(stl).length ? "4" : "3") + '. Penalties (§4.4, p.68-69)</h4><table><thead><tr><th>Penalty</th>' + heads + '<th>Typical triggers</th></tr></thead><tbody>' +
+      '<tr><td>Procedural (§4.4.2, p.68)</td>' + R.v("+3 s per occurrence; extra shots per extra shot", "−3 pts per occurrence; extra shots per extra shot") + '<td>Extra shots at a limited target (per extra shot); wrong position where positions are defined; out of sequence where a sequence is mandated; failure to use cover where the brief requires it</td></tr>' +
+      '<tr><td>No-shoot / hostage (§4.4.3, p.69)</td>' + R.v("+7 s per hit", "−7 pts per hit") + '<td>Hits do not cancel valid hits. Shotgun: each pellet is one hit, no maximum</td></tr>' +
+      '<tr><td>Unsafe handling (§4.6, p.73-74)</td>' + cols.map(function(){ return "<td><b>Disqualification</b></td>"; }).join("") + '<td>E.g. dropping a loaded firearm, or an unloaded one during a COF; finger in the trigger guard while reloading or moving; transitioning with a loaded long gun (§3.6.2, p.54)</td></tr>';
+    if(state.stages.some(function(s){ return s.cover; })) h += '<tr><td>Use of cover bonus, per use (§4.2.3, p.63-64)</td>' + R.v("−1 s imperfect / −2 s good", "+3 imperfect / +6 good") + '<td>No use of cover: no bonus. RO rates each discrete use of cover</td></tr>';
+    h += '</tbody></table><p>Penalties consist of procedural penalties (§4.4.1). They carry a presumption of good faith and the benefit of reasonable doubt. Penalties that were not briefed cannot be applied retroactively (§4.4.4, p.69).</p>';
   }
   /* transitions used */
   var used = {}; state.stages.forEach(function(s){ s.transitions.forEach(function(t){ if(METHODS[t.method]) (used[t.method] = used[t.method] || []).push(stageNo(s)); }); });
   var ms = METHOD_ORDER.filter(function(m){ return used[m]; });
   if(ms.length){
-    h += '<h4>Firearm transitions (§3.6, p.57-59)</h4><ul><li>Transitions are allowed only on stages explicitly designed and briefed for them, and only by the method briefed (§3.6.1, p.57). Any deviation is unsafe handling (§5.6, p.76).</li>' +
-      '<li>“Under no circumstances may a competitor transition with a loaded long gun” (§3.6.2, p.58). The firearm put down must be <b>run dry by design</b>: the stage is limited with a fixed round count for it.</li></ul>';
+    h += '<h4>Firearm transitions (§3.6, p.54-56)</h4><ul><li>Transitions are allowed only on stages explicitly designed and briefed for them, and only by the method briefed (§3.6.1, p.54). Any deviation is unsafe handling (§5.6, p.82).</li>' +
+      '<li>“Under no circumstances may a competitor transition with a loaded long gun” (§3.6.2, p.54). The firearm put down must be <b>run dry by design</b>: the stage is limited with a fixed round count for it.</li></ul>';
     ms.forEach(function(m){ var M = METHODS[m]; h += '<h5>' + (METHOD_ORDER.indexOf(m) + 1) + '. ' + esc(M.n) + ' – ' + KINDN[M.kind] + ' <span style="font-weight:600;color:' + (M.club ? "#9a6d00" : "#555") + '">(' + esc(M.ref) + ')</span> · ' + listNos(used[m].filter(function(v, i, a){ return a.indexOf(v) === i; })) + '</h5><ol>' + M.steps.map(function(s){ return "<li>" + esc(s) + "</li>"; }).join("") + '</ol>'; });
     h += '<div class="dqnote"><b>DQ:</b> ' + esc(DQ_NOTE) + '</div>';
   }
   var rk = {}; state.stages.forEach(function(s){ (rk[stageRanking(s)] = rk[stageRanking(s)] || []).push(stageNo(s)); });
-  h += '<h4>Host range and ranking</h4><div class="mdset-p">' + (S.safeAngleOn ? "<b>Host range: 180 rule</b> – no engagement more than " + esc(S.safeAngle) + "° either side of downrange (SWPC). " : "Safe angles as defined by the host range and RO briefing (§5.4.2, p.76). ") +
+  h += '<h4>Host range and ranking</h4><div class="mdset-p">' + (S.safeAngleOn ? "<b>Safe angle: 180° plane</b> (§5.4.2, p.81) – no engagement more than " + esc(S.safeAngle) + "° either side of downrange. The MD or host range may set a narrower angle. " : "Safe angle is the 180° plane; the MD or host range may set a narrower angle (§5.4.2, p.81). ") +
     Object.keys(rk).map(function(k){ return "<b>Ranking</b> " + listNos(rk[k]) + ": " + esc(RANKINGS[k]); }).join(". ") + '.</div>';
   return h + footer(n, N) + '</div>';
 }
@@ -2395,8 +2424,8 @@ function sgSummary(st){
   st.items.forEach(function(t){ if(!isTarget(t) || isNoShoot(t) || isSteel(t)) return; var tr = targetRounds(st, t.id); if(!tr.sg.length) return;
     g[tr.sg.some(function(x){ return isBuck(x.ammo); }) ? "buck" : "slug"].push(t.label); });
   var out = [];
-  if(g.slug.length) out.push(labelRanges(g.slug) + " slug (1 rd, 1 hit)");
-  if(g.buck.length) out.push(labelRanges(g.buck) + " buckshot (1 rd, 2 best pairs)");
+  if(g.slug.length) out.push(labelRanges(g.slug) + " slug (1 rd, scored by zone; Positive: double points)");
+  if(g.buck.length) out.push(labelRanges(g.buck) + " buckshot (1 rd, best 2 hits)");
   return out;
 }
 function reqExceptions(st){
@@ -2417,7 +2446,7 @@ function scoringStrip(st, diagPage){
   var sgs = sgSummary(st).filter(function(x){ return /buckshot/.test(x); }); if(sgs.length) it.push("Shotgun: <b>" + esc(sgs.join(" · ")) + "</b>");
   if(nsl.length) it.push("No-shoots: " + esc(nsl.map(function(x){ return x.stapled ? x.label + " " + NS_KIND[x.kind] : x.label; }).join(", ")) + (P.noshoot ? "" : " (penalty not briefed)"));
   if(st.qualStd) it.push("Qualification standard: <b>" + esc(st.qualStd) + "</b>");
-  var nb = [P.procedural ? "" : "procedural", P.tactical ? "" : "tactical", P.noshoot || !nsl.length ? "" : ""].filter(Boolean);
+  var nb = [P.procedural ? "" : "procedural", P.noshoot || !nsl.length ? "" : "no-shoot"].filter(Boolean);
   if(nb.length) it.push("Not briefed: " + nb.join(", ") + " penalties");
   if(P.other) it.push("Also briefed: " + esc(P.other));
   if(diagPage) it.push("Diagram: page " + diagPage);
@@ -2456,6 +2485,7 @@ function stagePage(st, n, N, diagPage){
   /* left column: course of fire */
   var L = '<h4>Course of fire</h4>';
   if(st.startCondition) L += '<p><b>Start condition:</b> ' + md(st.startCondition) + '</p>';
+  if(hasLongGun(st)) L += '<p><b>Long-gun start:</b> ' + esc(lgStartText(st) || "Not specified — Condition 3 applies (§5.4.1).") + '</p>';
   if(st.staging) L += '<p><b>Staging:</b> ' + md(st.staging) + '</p>';
   if(st.procedure.length) L += '<h5>Procedure</h5><ol>' + st.procedure.map(function(p){ return "<li>" + md(p) + "</li>"; }).join("") + '</ol>';
   if(st.transitions.length){
@@ -2483,9 +2513,9 @@ function roSheet(st, n, N){
   var h = '<div class="page rosheet" data-page="ro" data-stage="' + no + '" data-label="RO sheet ' + no + '"><div class="sbar"><b>RO SCORE SHEET – STAGE ' + no + ': ' + esc(st.title.toUpperCase()) + '</b><span>' + esc(MODELS[st.scoring].long.toUpperCase()) + '</span></div>';
   h += '<p>' + esc(roundsText(st, true)) + ' · ' + (st.limited ? "Limited" : "Unlimited") + (+st.parTime > 0 ? " · Par " + st.parTime + " s" : "") + ' · Per target write hits as ' + (zt.length ? esc(zt.map(function(t){ return isQual(t) ? "per the qualification standard" + (st.qualStd ? " – " + st.qualStd : "") + " (" + ZONES[t].n + ")" : ZONES[t].hz + "/" + ZONES[t].pz1 + "/" + ZONES[t].pz2 + " (" + ZONES[t].n + ")"; }).join(", ")) : "hit / miss") + ' and misses as M. ' + (st.cover ? "Rate each use of cover 0 / 1 / 2" + (st.coverItems != null ? " (max " + st.coverItems + " cover items)" : "") + "." : "") + '</p>';
   h += '<p><b>Hit requirements:</b> ' + (reqSummary(st) || "–") + '. Each required hit not made is a miss.' + (noShoots(st).length ? ' <b>No-shoots:</b> ' + esc(nsText(st)) + '.' : "") + ' <b>Ranking:</b> ' + esc(RANKINGS[stageRanking(st)]) + '.</p>';
-  if(tg.some(function(t){ return reqOf(st, t).buck; })) h += '<p class="sgro"><b>Buckshot (' + esc(labelRanges(tg.filter(function(t){ return reqOf(st, t).buck; }).map(function(t){ return t.label; }))) + '): 2 best pairs.</b> Pair the pellet holes, best pairs first; each pair scores at the lower zone of its two holes (4 HZ holes = 2 HZ; 3 HZ + 5 PZ1 + 1 PZ2 = 1 HZ + 1 PZ1). Slug = 1 hit. 1 round per target.</p>';
-  h += '<table><thead><tr><th style="width:30mm">Competitor</th><th>Class</th><th>' + (st.scoring === "positive" ? "Points" : "Time") + '</th>' + tg.map(function(t){ return "<th>" + esc(t.label) + '<br><span class="rq">' + esc(reqOf(st, t).short) + "</span></th>"; }).join("") + '<th>Proc.</th><th>Tac.</th><th>NS</th>' + (st.cover ? "<th>Cover</th>" : "") + '<th>Total</th><th>RO</th></tr></thead><tbody>';
-  for(var i = 0; i < 26; i++) h += '<tr><td></td><td></td><td></td>' + tg.map(function(){ return "<td></td>"; }).join("") + '<td></td><td></td><td></td>' + (st.cover ? "<td></td>" : "") + '<td></td><td></td></tr>';
+  if(tg.some(function(t){ return reqOf(st, t).buck; })) h += '<p class="sgro"><b>Buckshot (' + esc(labelRanges(tg.filter(function(t){ return reqOf(st, t).buck; }).map(function(t){ return t.label; }))) + '): best 2 hits.</b> A hit is a group of at least 2 pellets; a single isolated pellet is not a hit. Score each hit by the zone of the group. Slug: scored by zone; Positive model doubles the points. 1 round per target. Each pellet on a no-shoot / hostage is one hit, no maximum. Falling steel left standing: record whether it was engaged (1 miss) or not engaged (2 misses).</p>';
+  h += '<table><thead><tr><th style="width:30mm">Competitor</th><th>Class</th><th>' + (st.scoring === "positive" ? "Points" : "Time") + '</th>' + tg.map(function(t){ return "<th>" + esc(t.label) + '<br><span class="rq">' + esc(reqOf(st, t).short) + "</span></th>"; }).join("") + '<th>Proc.</th><th>NS</th>' + (st.cover ? "<th>Cover</th>" : "") + '<th>DNF</th><th>Total</th><th>RO</th></tr></thead><tbody>';
+  for(var i = 0; i < 26; i++) h += '<tr><td></td><td></td><td></td>' + tg.map(function(){ return "<td></td>"; }).join("") + '<td></td><td></td>' + (st.cover ? "<td></td>" : "") + '<td></td><td></td><td></td></tr>';
   return h + '</tbody></table>' + footer(n, N) + '</div>';
 }
 function renderPages(){
@@ -2656,10 +2686,20 @@ function helpHTML(){
   ].map(function(r){ return "<tr><td><kbd>" + esc(r[0]) + "</kbd></td><td>" + esc(r[1]) + "</td></tr>"; }).join("") + '</tbody></table>' +
   '<h3>Stage brief</h3><p>The engagements table (in shooting order) drives the round counts, the distance checks and the transition checks. Every change of firearm between rows needs a transition with a matching method:</p><ol>' +
   METHOD_ORDER.map(function(m){ return "<li><b>" + esc(METHODS[m].n) + "</b> – " + KINDN[METHODS[m].kind] + " (" + esc(METHODS[m].ref) + ")</li>"; }).join("") + '</ol>' +
-  '<p><b>Shotgun ammunition and hits:</b> each shotgun engagement has an Ammo choice (Stage brief → Engagements): Slug, Buckshot (SG), Buckshot (LG) or Birdshot; Auto = slug on cardboard / paper, birdshot on steel. A cardboard / paper target engaged by the shotgun is <b>always exactly 1 round</b> (limited or unlimited): a slug scores 1 hit; buckshot scores 2 hits – the two best-placed pairs of holes, each pair at the lower zone of its two holes (9 holes with 4 in HZ = 2 HZ hits; 3 HZ + 5 PZ1 + 1 PZ2 = 1 HZ + 1 PZ1). A shotgun row with more than 1 round on paper gets a warning with a one-click “Set to 1 rd” fix. Mixed firearms on one target: the other firearm scores as usual (all its rounds on a limited stage, otherwise best 2) plus the shotgun hits. A per-target override changes the hits scored; the shotgun round stays 1. Older saves take the ammo from the engagement note (slug / buck, SG, LG / bird).</p>' +
-  '<p><b>Hit requirements on limited stages:</b> setting a target to Fixed N, Mozambique (3) or Custom N sets its engagement rounds to match (one undo step). With several rows for one target (e.g. handgun + rifle) nothing is guessed – you get a warning. With no row yet, one is added from the nearest position that already has sight lines, using the stage\'s first firearm. Changing rounds updates a Default requirement but never overwrites an explicit one; a mismatch shows as a warning with a one-click fix.</p>' +
-  '<p><b>Steel defaults:</b> falling plates, poppers, hanging plates and LR plates take 1 round and 1 hit (LR still allows at most 2 shots per plate). The <b>steel torso plate</b> is the only steel that defaults to several hits: Best 2 on unlimited stages, all engaged rounds on limited stages, or Fixed N.</p>' +
+  '<p><b>Shotgun ammunition and hits (§4.2.2.3):</b> each shotgun engagement has an Ammo choice (Stage brief → Engagements): Slug, Buckshot (SG), Buckshot (LG) or Birdshot; Auto = slug on cardboard / paper, birdshot on steel. A cardboard / paper target engaged by the shotgun is <b>always exactly 1 round</b>: a slug is scored by zone (Positive model doubles the points); buckshot scores the best 2 hits, a hit being a group of at least 2 pellets. Loads smaller than SG are not permitted on paper. A target with a no-shoot or hostage must be engaged with slugs (Shotgun Target Design Rule). Each pellet on a no-shoot / hostage is one hit, no maximum. A shotgun row with more than 1 round on paper gets a warning with a one-click “Set to 1 rd” fix. Mixed firearms on one target: the other firearm scores as usual plus the shotgun hits. Older saves take the ammo from the engagement note, and older rifle class codes MSR / ESR / MSC / ESC load as SMR / EMR / SMC / EMC.</p>' +
+  '<p><b>Hit requirements:</b> a limited COF fires exactly the designated shots and scores every designated shot; extra shots are a procedural per extra shot. An unlimited COF allows make-up shots and scores the best designated hits (default best 2). A designated hit outside its area (e.g. a head shot in the body) is a miss. Setting a target to Fixed N, Mozambique (3) or Custom N on a limited stage sets its engagement rounds to match.</p>' +
+  '<p><b>Long-gun start (§5.4.1):</b> on a stage that uses a rifle, shotgun, PCC or precision rifle, set Condition 1, Condition 3, or Empty / staged. If the brief does not specify, Condition 3 applies.</p>' +
+  '<p><b>Steel defaults:</b> falling plates, poppers, hanging plates and LR plates take 1 round and 1 hit (LR still allows at most 2 shots per plate). Falling steel: knocked down = hit; engaged but left standing = 1 miss; not engaged = 2 misses. The <b>steel torso plate</b> is the only steel that defaults to several hits.</p>' +
   '<h3>Rule checks</h3><p>Errors (red) break a rule; warnings (amber) need a decision or a briefing; info (blue) are reminders. Each cites the rulebook section and printed page. Click a check with items to select them on the diagram. Items marked <b>MD setting</b> are gap-fillers you can change under MD settings – they are not rules.</p>' +
+  '<h3>Third Edition rules used here</h3>' +
+  '<p>Classes: Modern rifle codes are SMR, EMR, SMC and EMC; Modern and Legacy rifle / carbine classes are distinguished by barrel length only (mass limits removed). Compact pistol length is 170–190 mm. Intermediate calibre is the closed list in Appendix A: ' + esc(INTERMEDIATE.join(", ")) + '.</p>' +
+  '<p><b>Table 3.1 – Sporting Division Summary</b></p><table class="keys"><thead><tr><th>Division</th><th>Movement</th><th>Planning</th><th>Firearms</th><th>Scoring</th><th>Emphasis</th></tr></thead><tbody>' +
+  '<tr><td>CQ</td><td>High</td><td>None</td><td>Handgun, Shotgun, Rifle</td><td>Positive (Par Time)</td><td>Tactics, movement, cover</td></tr>' +
+  '<tr><td>DB</td><td>High or Fixed</td><td>Limited</td><td>Handgun, Shotgun, Rifle</td><td>Negative (Timer)</td><td>Fundamentals &amp; consistency</td></tr>' +
+  '<tr><td>QS</td><td>Fixed</td><td>Fixed</td><td>As per standard</td><td>As per standard</td><td>Standard compliance</td></tr>' +
+  '<tr><td>BL</td><td>High</td><td>None</td><td>Handgun, Shotgun, Rifle</td><td>Positive (Par Time)</td><td>Navigation &amp; judgment</td></tr>' +
+  '<tr><td>LR</td><td>Static</td><td>Limited</td><td>Precision Rifle</td><td>Special (Hits vs Shots)</td><td>Ballistics &amp; precision</td></tr></tbody></table>' +
+  '<p>Tactical / fieldcraft penalties are not used. Penalties are procedural, plus no-shoot / hostage hits. DNF (§4.2.5) and match ranking (§4.7) are printed on the scoring page. Spectators and observers follow §6.7.</p>' +
   '<h3>Printing</h3><p><b>Print / Save PDF</b> makes the A4 pack: overview, common scoring and penalties, then one page per stage (optionally an RO score sheet per stage). In the print dialog choose “Save as PDF” and tick “Background graphics”. Diagrams can also be exported as PNG or SVG.</p>' +
   '<p class="muted small">Rules: ' + esc(RULES_NAME) + '. “p.” = the rulebook\'s printed page number. Data stays on this computer; nothing is sent anywhere.</p>';
 }
