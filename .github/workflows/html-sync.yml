@@ -1,0 +1,13 @@
+name: HTML sync check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  identical-html:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check index.html matches spectre-stage-designer.html
+        run: bash scripts/check-html-sync.sh
