@@ -2636,24 +2636,37 @@ function editionWarning(raw){
   if(raw && raw.rulebookEdition && raw.rulebookEdition !== RULEBOOK_EDITION)
     alert("This file was saved for rulebook edition “" + raw.rulebookEdition + "”. This Stage Designer uses “" + RULEBOOK_EDITION + "” (Third Edition, effective 2027). The file will still load; review the stages against the current rules.");
 }
+function matchExportObject(){
+  return { app: APP_ID, version: SCHEMA, rulebookEdition: RULEBOOK_EDITION, exportedAt: new Date().toISOString(), match: state.match, stages: state.stages, settings: state.settings };
+}
 function exportJSON(){
-  var out = { app: APP_ID, version: SCHEMA, rulebookEdition: RULEBOOK_EDITION, exportedAt: new Date().toISOString(), match: state.match, stages: state.stages, settings: state.settings };
-  download("spectre-match-" + slug(state.match.name) + "-" + (state.match.date || todayISO()) + ".json", JSON.stringify(out, null, 2), "application/json");
+  download("spectre-match-" + slug(state.match.name) + "-" + (state.match.date || todayISO()) + ".json", JSON.stringify(matchExportObject(), null, 2), "application/json");
   toast("Match exported");
 }
 /* ---- stage library: single-stage files and adding stages from other files (source files are only read) ---- */
 var STAGE_KIND = "stage";
+var STAGEDEF_KIND = "stagedef";
+function stageExportObject(){
+  var st = cur();
+  return { app: APP_ID, kind: STAGE_KIND, version: SCHEMA, rulebookEdition: RULEBOOK_EDITION, exportedAt: new Date().toISOString(), from: { match: state.match.name, date: state.match.date, stageNo: stageNo(st) }, stage: st };
+}
 function exportStage(){
-  var st = cur(), out = { app: APP_ID, kind: STAGE_KIND, version: SCHEMA, rulebookEdition: RULEBOOK_EDITION, exportedAt: new Date().toISOString(), from: { match: state.match.name, date: state.match.date, stageNo: stageNo(st) }, stage: st };
+  var st = cur(), out = stageExportObject();
   download("spectre-stage-" + slug(st.title) + ".json", JSON.stringify(out, null, 2), "application/json");
   toast("Stage exported: " + st.title);
 }
-/* read any match file (v1 … 2.0) or single-stage file into { kind, name, stages } – migrated in memory, nothing else touched */
+/* read any match file (v1 … 2.0), single-stage file or stage definition into { kind, name, stages } – migrated in memory, nothing else touched */
 function readStagesFile(txt){
   if(!String(txt || "").trim()) throw new Error("The file is empty.");
   var raw; try{ raw = JSON.parse(txt); }catch(e){ throw new Error("The file is not valid JSON."); }
   if(!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("This file is not a Spectre Stage Designer match or stage.");
   if(raw.app && raw.app !== APP_ID) throw new Error("This file is from a different app (" + raw.app + ").");
+  if(raw.kind === STAGEDEF_KIND){
+    if((+raw.v || 1) > 1) throw new Error("This stage definition was made by a newer version of the Stage Designer.");
+    if(!raw.full || typeof raw.full !== "object" || Array.isArray(raw.full)) throw new Error("This stage definition has no stage in it.");
+    var nsD = normalizeState({ version: SCHEMA, match: { name: "" }, stages: [raw.full] });
+    return { kind: STAGEDEF_KIND, name: (raw.stage && raw.stage.title) || "", stages: nsD.stages };
+  }
   if((+raw.version || 1) > SCHEMA) throw new Error("This file was made by a newer version of the Stage Designer.");
   if(raw.kind === STAGE_KIND){
     if(!raw.stage || typeof raw.stage !== "object" || Array.isArray(raw.stage)) throw new Error("This stage file has no stage in it.");
@@ -2680,7 +2693,7 @@ function openAddStages(txt, fname){
   libFile = { name: fname || "file", data: f };
   var d = $("libDlg");
   $("libTitle").textContent = "Add stages from " + (fname || "file");
-  $("libInfo").textContent = (f.kind === STAGE_KIND ? "Single-stage file" : "Match file") + (f.name ? " – “" + f.name + "”" : "") + " · " + f.stages.length + " stage" + (f.stages.length === 1 ? "" : "s") + ". The ticked stages are added after your " + state.stages.length + " current stage" + (state.stages.length === 1 ? "" : "s") + " as stage " + (state.stages.length + 1) + " onward. The file itself is not changed.";
+  $("libInfo").textContent = (f.kind === STAGEDEF_KIND ? "Stage definition" : f.kind === STAGE_KIND ? "Single-stage file" : "Match file") + (f.name ? " – “" + f.name + "”" : "") + " · " + f.stages.length + " stage" + (f.stages.length === 1 ? "" : "s") + ". The ticked stages are added after your " + state.stages.length + " current stage" + (state.stages.length === 1 ? "" : "s") + " as stage " + (state.stages.length + 1) + " onward. The file itself is not changed.";
   $("libList").innerHTML = '<table class="eng"><thead><tr><th></th><th>#</th><th>Title</th><th>Division</th><th>Firearms</th><th>Rds</th></tr></thead><tbody>' + f.stages.map(function(s, i){
     var tot = stageTotal(s), key = String(s.title || "").trim().toLowerCase(), same = state.stages.filter(function(x){ return String(x.title || "").trim().toLowerCase() === key; }).map(stageNo);
     return '<tr data-li="' + i + '"><td><input type="checkbox" class="libChk" data-i="' + i + '" checked></td><td>' + (i + 1) + '</td><td><b>' + esc(s.title) + '</b>' + (same.length ? ' <span class="libdup" title="Allowed – it is added as a separate stage with its own IDs">same name as Stage ' + same.join(", ") + '</span>' : "") + (s.subtitle ? '<br><span class="small muted">' + esc(s.subtitle) + '</span>' : "") + '</td><td>' + esc(DIVS[s.division].n + " (" + s.division + ")") + '</td><td>' + esc(s.firearms.map(FN).join(", ") || "–") + '</td><td class="n">' + tot.rounds + (tot.fixed ? "" : "+") + '</td></tr>'; }).join("") + '</tbody></table>';
@@ -2700,7 +2713,7 @@ function importText(txt){
   var raw; try{ raw = JSON.parse(txt); }catch(e){ throw new Error("The file is not valid JSON."); }
   editionWarning(raw);
   if(raw && raw.app && raw.app !== APP_ID) throw new Error("This file is from a different app (" + raw.app + ").");
-  if(raw && raw.kind === STAGE_KIND){
+  if(raw && (raw.kind === STAGE_KIND || raw.kind === STAGEDEF_KIND)){
     /* a single stage cannot replace a match: offer to add it instead */
     var f = readStagesFile(txt);
     if(!confirm("This file holds a single stage (“" + f.stages[0].title + "”), not a whole match. Add it to the current match as stage " + (state.stages.length + 1) + "? Your current stages are kept. (Cancel = no change.)")) return false;
@@ -2740,7 +2753,7 @@ function helpHTML(){
   return '<h3>Spectre Stage Designer ' + APP_VERSION + ' – quick help</h3>' +
   '<p>Design a match: stages on the left, the diagram in the middle, live rule checks on the right. Everything saves in this browser automatically. Use <b>Export match</b> for a backup file and <b>Import…</b> to restore it (or move it to another PC).</p>' +
   '<p><b>Floating palette.</b> When the item palette is collapsed («) or the map is maximised (<kbd>F</kbd>), a compact <b>Items</b> panel floats over the map with every item type, grouped (paper targets &amp; no-shoots, steel, positions, barrels &amp; V-Tac, props); hover an icon for its name. Click an icon, then click on the map (Shift-click keeps the tool), or drag it on. Drag the panel by its title bar; <b>–</b> collapses it to a small <b>＋ Items</b> button. Its position is remembered. In maximised mode the floating toolbar can be moved too: drag it by its grip (⋮⋮) at the left end; it stays inside the map, its place is remembered, and a double-click on the grip puts it back. The scroll arrows and the zoom box always stay on top, so they can still be clicked if a panel is moved over them. In maximised mode Properties float on the right while something is selected; with the right panel collapsed in normal mode, expand it (») to edit properties.</p>' +
-  '<p><b>Stage library.</b> <b>Export stage</b> (under the stage list) saves the current stage alone as <i>spectre-stage-&lt;title&gt;.json</i>. Exported match and stage files include <code>rulebookEdition</code>. <b>Add stages from file…</b> reads a match file from any earlier build (v1 to 2.0) or a single-stage file, upgrades it in memory and lists its stages with tick-boxes; the ticked stages are added after your current stages and numbered on from there. Your match name, date, settings and current stages are kept, every added stage gets fresh internal IDs (so the same file can be added twice), and it is one undo step (<kbd>Ctrl</kbd>+<kbd>Z</kbd>). The source file is only read, never changed. Opening a single-stage file with <b>Import…</b> offers to add it as a stage instead of replacing the match. <b>Duplicate</b> copies the current stage.</p>' +
+  '<p><b>Stage library.</b> <b>Export stage</b> (under the stage list) saves the current stage alone as <i>spectre-stage-&lt;title&gt;.json</i>. Exported match and stage files include <code>rulebookEdition</code>. <b>Export stage definition</b> hands the current stage to the scoring app as a <code>stagedef</code> file, QR code(s) or a copy-link. That definition holds only stage data (title, scoring, targets, rounds, rules and the full stage object) — never shooter names, IDs, cell numbers or emails. The copy-link uses a <code>#stagedef=</code> hash, so the payload stays in the browser and is never sent to a server. If the diagram thumbnail would make the QR or link too large, it is dropped automatically; if the link is still too large, use the file or QR instead. <b>Add stages from file…</b> reads a match file from any earlier build (v1 to 2.0), a single-stage file or a stage definition, upgrades it in memory and lists its stages with tick-boxes; the ticked stages are added after your current stages and numbered on from there. Your match name, date, settings and current stages are kept, every added stage gets fresh internal IDs (so the same file can be added twice), and it is one undo step (<kbd>Ctrl</kbd>+<kbd>Z</kbd>). The source file is only read, never changed. Opening a single-stage file or stage definition with <b>Import…</b> offers to add it as a stage instead of replacing the match. <b>Duplicate</b> copies the current stage.</p>' +
   '<h3>Diagram</h3><ul>' +
   '<li><b>Add items:</b> click an item in the palette, then click the diagram (or drag it onto the diagram). Hold <kbd>Shift</kbd> when clicking to place several. Walls and fault lines take two clicks: start and end.</li>' +
   '<li><b>Select:</b> click; <kbd>Shift</kbd>-click adds or removes; drag a box on empty space to select several. <kbd>Ctrl</kbd>+<kbd>A</kbd> selects all.</li>' +
@@ -2780,6 +2793,7 @@ function helpHTML(){
   '<tr><td>LR</td><td>Static</td><td>Limited</td><td>Precision Rifle</td><td>Special (Hits vs Shots)</td><td>Ballistics &amp; precision</td></tr></tbody></table>' +
   '<p>Tactical / fieldcraft penalties are not used. Penalties are procedural, plus no-shoot / hostage hits. DNF (§4.2.5) and match ranking (§4.7) are printed on the rules notes page. Spectators and observers follow §6.7.</p>' +
   '<h3>Printing</h3><p><b>Print / Save PDF</b> makes the A4 pack: overview, common scoring and penalties, a short rules notes page, then one page per stage (optionally an RO score sheet per stage). Longer scoring notes stay on the rules notes page so stage pages fit cleanly on A4. In the print dialog choose “Save as PDF” and tick “Background graphics”. Diagrams can also be exported as PNG or SVG.</p>' +
+  '<p><b>QR to scoring</b> still sends the whole match as <code>SSQ1</code> QR code(s) for Match → Scan QR codes. <b>Export match</b> remains the full JSON backup.</p>' +
   '<p class="muted small">Rules: ' + esc(RULES_NAME) + '. “p.” = the rulebook\'s printed page number. Data stays on this computer; nothing is sent anywhere.</p>';
 }
 function isTyping(ev){ var t = ev.target, tag = t && t.tagName; return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable); }
@@ -3233,11 +3247,22 @@ function bayRender(){
 /* ================= 4. QR export for the Spectre Scoring app (same SSQ1 format as its stage packs) ================= */
 var QR_CHUNK_D = 850, qrT = null;
 function b64uD(bytes){ var s = ""; for(var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function unb64uD(s){ s = String(s || "").replace(/-/g, "+").replace(/_/g, "/"); while(s.length % 4) s += "="; var b = atob(s), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+function packBytesD(obj){
+  var bytes = new TextEncoder().encode(JSON.stringify(obj));
+  return typeof CompressionStream !== "undefined" ? new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer().then(function(ab){ return "Z" + b64uD(new Uint8Array(ab)); }) : Promise.resolve("P" + b64uD(bytes));
+}
+function unpackBytesD(data){
+  var mode = String(data || "")[0], bytes = unb64uD(String(data || "").slice(1));
+  var go = mode === "Z" ? (typeof DecompressionStream !== "undefined" ? new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer().then(function(ab){ return new Uint8Array(ab); }) : Promise.reject(new Error("This browser cannot unpack compressed stage data – use the file instead."))) : Promise.resolve(bytes);
+  return go.then(function(b){ return JSON.parse(new TextDecoder().decode(b)); });
+}
+function qrEncodeObject(obj){
+  return packBytesD(obj).then(function(data){ var id = uid().slice(0, 6), n = Math.max(1, Math.ceil(data.length / QR_CHUNK_D)), out = []; for(var i = 0; i < n; i++) out.push("SSQ1|" + id + "|" + (i + 1) + "|" + n + "|" + data.slice(i * QR_CHUNK_D, (i + 1) * QR_CHUNK_D)); return out; });
+}
 function qrMatchCodes(){
   var obj = { app: APP_ID, version: SCHEMA, rulebookEdition: RULEBOOK_EDITION, exportedAt: new Date().toISOString(), match: state.match, stages: state.stages, settings: state.settings };
-  var bytes = new TextEncoder().encode(JSON.stringify(obj));
-  var go = typeof CompressionStream !== "undefined" ? new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer().then(function(ab){ return "Z" + b64uD(new Uint8Array(ab)); }) : Promise.resolve("P" + b64uD(bytes));
-  return go.then(function(data){ var id = uid().slice(0, 6), n = Math.ceil(data.length / QR_CHUNK_D), out = []; for(var i = 0; i < n; i++) out.push("SSQ1|" + id + "|" + (i + 1) + "|" + n + "|" + data.slice(i * QR_CHUNK_D, (i + 1) * QR_CHUNK_D)); return out; });
+  return qrEncodeObject(obj);
 }
 function qrSVGD(text){ var q = qrcode(0, "L"); q.addData(text, "Byte"); q.make(); return q.createSvgTag({ cellSize: 4, margin: 4, scalable: true }); }
 function qrStop(){ clearInterval(qrT); qrT = null; }
@@ -3259,6 +3284,181 @@ function openQR(){
   }).catch(function(e){ alert("Could not make the QR codes: " + e.message); });
 }
 
+/* ================= 5. Stage definition hand-off (kind: stagedef, v: 1) =================
+   Stage data only: never shooter names, IDs, cell numbers or emails. Match name, venue and designer stay out. */
+var STAGEDEF_V = 1, STAGEDEF_QR_MAX = 8, STAGEDEF_LINK_MAX = 16000, STAGEDEF_LINK_HARD = 32000;
+function cloneJSON(o){ return JSON.parse(JSON.stringify(o)); }
+function stageDefTargetCounts(st){
+  var paper = 0, steel = 0, noshoot = 0;
+  (st.items || []).forEach(function(i){
+    if(isNoShoot(i)) noshoot++;
+    else if(isSteel(i)) steel++;
+    else if(isPaper(i)) paper++;
+    if(stapled(i)) noshoot++;
+  });
+  return { paper: paper, steel: steel, noshoot: noshoot };
+}
+function stageDefRoundsNote(st){
+  var rb = roundsByFirearm(st), ks = FA_ORDER.filter(function(f){ return rb[f]; });
+  if(!ks.length) return "0 rds";
+  return ks.map(function(f){ return rb[f].rounds + (rb[f].fixed ? "" : "+") + " rds " + FN(f).toLowerCase(); }).join(", ");
+}
+function stageDefRules(st){
+  var r = [];
+  if(st.limited) r.push("§3.6.3 Limited stages");
+  if(st.scoring === "lr") r.push("§4.3 Long-Range scoring");
+  else if(st.scoring === "qs") r.push("§3.3 Qualification standard");
+  else r.push("§4.2.4 Score summary");
+  if(+st.parTime > 0) r.push("§4.2.1 Par Time");
+  if(st.cover) r.push("§4.2.3 Use of cover");
+  if((st.firearms || []).indexOf("shotgun") >= 0) r.push("§4.2.2.3 Shotgun scoring");
+  if(noShoots(st).length) r.push("§4.4.3 No-shoot / hostage");
+  return r;
+}
+function stageThumbSVG(st){
+  var b = stageBounds(st), pad = 1.1;
+  var x0 = b.x0 - pad, yTop = -(b.y1 + pad), w = Math.max(4, (b.x1 - b.x0) + 2 * pad), h = Math.max(4, (b.y1 - b.y0) + 2 * pad);
+  var u = Math.max(0.7, Math.min(Math.max(b.x1 - b.x0, b.y1 - b.y0, 6) * 0.08, 2.2));
+  var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + n2(x0) + " " + n2(yTop) + " " + n2(w) + " " + n2(h) + '" width="160" height="80">';
+  s += '<rect x="' + n2(x0) + '" y="' + n2(yTop) + '" width="' + n2(w) + '" height="' + n2(h) + '" fill="#fff"/>';
+  if(st.bay) s += bayOutlineSVG(st, u, true);
+  st.items.slice().sort(function(a, c){ return layerOrder(a) - layerOrder(c); }).forEach(function(it){
+    if(isLine(it)){
+      s += '<line x1="' + n2(it.x) + '" y1="' + n2(-it.y) + '" x2="' + n2(it.x2) + '" y2="' + n2(-it.y2) + '" stroke="' + (it.type === "wall" || it.type === "concrete" ? "#2e7d32" : it.type === "vtac" ? "#3b3f46" : "#a0522d") + '" stroke-width="' + n2(u * 0.12) + '" stroke-linecap="round"/>';
+    } else if(it.type !== "text"){
+      s += '<g transform="translate(' + n2(it.x) + "," + n2(-it.y) + ") rotate(" + (it.rot || 0) + ')">' + symbol(it, u) + "</g>";
+    }
+  });
+  return (s + "</svg>").replace(/\s+/g, " ").replace(/> </g, "><").trim();
+}
+function buildStageDef(st, opt){
+  opt = opt || {};
+  st = st || cur();
+  var tot = stageTotal(st);
+  var def = {
+    app: APP_ID,
+    kind: STAGEDEF_KIND,
+    v: STAGEDEF_V,
+    rulebookEdition: RULEBOOK_EDITION,
+    stage: {
+      id: st.id,
+      title: st.title || "",
+      subtitle: st.subtitle || "",
+      scoring: st.scoring,
+      ranking: st.ranking,
+      firearms: (st.firearms || []).slice(),
+      limited: !!st.limited,
+      parTime: st.parTime == null ? null : st.parTime,
+      cover: !!st.cover
+    },
+    summary: {
+      targets: stageDefTargetCounts(st),
+      rounds: tot.rounds,
+      roundsNote: stageDefRoundsNote(st)
+    },
+    rules: stageDefRules(st),
+    full: cloneJSON(st)
+  };
+  if(opt.thumb !== false) def.thumb = stageThumbSVG(st);
+  return def;
+}
+function stageDefFileName(st){ return "spectre-stagedef-" + slug((st || cur()).title) + ".json"; }
+function exportStageDefFile(){
+  var st = cur(), def = buildStageDef(st, { thumb: true });
+  download(stageDefFileName(st), JSON.stringify(def, null, 2), "application/json");
+  toast("Stage definition exported: " + st.title);
+}
+function stageDefQR(st, opt){
+  opt = opt || {};
+  st = st || cur();
+  var max = opt.maxCodes != null ? opt.maxCodes : STAGEDEF_QR_MAX;
+  var withThumb = buildStageDef(st, { thumb: true });
+  return qrEncodeObject(withThumb).then(function(codes){
+    if(codes.length <= max) return { def: withThumb, codes: codes, thumb: true, droppedThumb: false };
+    var plain = buildStageDef(st, { thumb: false });
+    return qrEncodeObject(plain).then(function(codes2){
+      return { def: plain, codes: codes2, thumb: false, droppedThumb: true };
+    });
+  });
+}
+function stageDefLink(st, opt){
+  opt = opt || {};
+  st = st || cur();
+  var max = opt.maxChars != null ? opt.maxChars : STAGEDEF_LINK_MAX;
+  var hard = opt.hardChars != null ? opt.hardChars : STAGEDEF_LINK_HARD;
+  var base = (opt.base != null ? opt.base : (location.href.split("#")[0]));
+  function make(def){
+    return packBytesD(def).then(function(payload){
+      var hash = "#stagedef=" + payload, url = base + hash;
+      return { def: def, payload: payload, hash: hash, url: url, length: url.length, thumb: !!def.thumb };
+    });
+  }
+  return make(buildStageDef(st, { thumb: true })).then(function(first){
+    if(first.length <= max) return Object.assign(first, { droppedThumb: false, tooLarge: false });
+    return make(buildStageDef(st, { thumb: false })).then(function(second){
+      second.droppedThumb = true;
+      second.tooLarge = second.length > hard;
+      return second;
+    });
+  });
+}
+function copyTextD(s){
+  if(navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(s);
+  return new Promise(function(resolve, reject){
+    var ta = document.createElement("textarea"); ta.value = s; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.left = "-9999px";
+    document.body.appendChild(ta); ta.select();
+    try{ if(document.execCommand("copy")) resolve(); else reject(new Error("Copy failed")); }catch(e){ reject(e); }
+    ta.remove();
+  });
+}
+function openStageDefQR(){
+  var st = cur();
+  stageDefQR(st).then(function(res){
+    var codes = res.codes, i = 0;
+    dlgOpen("qrDlg", "Stage definition QR – " + st.title, '<p class="small">Scan these <code>SSQ1</code> code(s) in the scoring app. The payload is this stage only: no shooter names, IDs, cell numbers or emails. ' +
+      (res.droppedThumb ? 'The diagram thumbnail was left out to keep the QR size reasonable. ' : '') +
+      (codes.length > 1 ? 'The ' + codes.length + ' codes change by themselves every 1.5 s – keep the phone pointed until all are read.' : 'One code holds the whole stage definition.') + ' Works offline.</p>' +
+      '<div id="qrBox" style="width:min(420px,70vh);margin:6px auto;background:#fff"></div><p id="qrNo" class="small" style="text-align:center"></p>' +
+      '<div class="btnrow dlgfoot"><button id="qrPrev">◀</button><button id="qrPause">Pause</button><button id="qrNext">▶</button><button id="qrClose">Close</button></div>');
+    var show = function(){ $("qrBox").innerHTML = qrSVGD(codes[i]); $("qrNo").textContent = "Code " + (i + 1) + " of " + codes.length + " · " + st.title + (res.thumb ? " · with diagram" : " · no diagram"); };
+    show();
+    var play = function(){ qrStop(); if(codes.length > 1) qrT = setInterval(function(){ if(!$("qrBox")) return qrStop(); i = (i + 1) % codes.length; show(); }, 1500); };
+    play();
+    $("qrPrev").onclick = function(){ qrStop(); $("qrPause").textContent = "Play"; i = (i + codes.length - 1) % codes.length; show(); };
+    $("qrNext").onclick = function(){ qrStop(); $("qrPause").textContent = "Play"; i = (i + 1) % codes.length; show(); };
+    $("qrPause").onclick = function(){ if(qrT){ qrStop(); this.textContent = "Play"; } else { play(); this.textContent = "Pause"; } };
+    if(codes.length < 2){ $("qrPrev").hidden = $("qrNext").hidden = $("qrPause").hidden = true; }
+    $("qrClose").onclick = function(){ dlgClose("qrDlg"); };
+  }).catch(function(e){ alert("Could not make the stage definition QR codes: " + e.message); });
+}
+function copyStageDefLink(){
+  var st = cur();
+  return stageDefLink(st).then(function(res){
+    if(res.tooLarge){
+      alert("This stage definition is too large for a copy-link (" + res.length + " characters), even without the diagram thumbnail. Use Download file or QR instead.");
+      toast("Use file or QR for this stage");
+      return res;
+    }
+    return copyTextD(res.url).then(function(){
+      toast(res.droppedThumb ? "Stage definition link copied (diagram omitted to keep the URL short)" : "Stage definition link copied");
+      return res;
+    });
+  }).catch(function(e){ alert("Could not copy the stage definition link: " + e.message); });
+}
+function openStageDef(){
+  var st = cur(), sum = buildStageDef(st, { thumb: false }).summary;
+  dlgOpen("sdDlg", "Export stage definition",
+    '<p class="small">Hand <b>' + esc(st.title) + '</b> to the scoring app. The definition contains only this stage’s data — never shooter names, IDs, cell numbers or emails.</p>' +
+    '<p class="small muted">' + sum.targets.paper + ' paper · ' + sum.targets.steel + ' steel · ' + sum.targets.noshoot + ' no-shoot · ' + esc(sum.roundsNote) + '</p>' +
+    '<div class="btnrow" style="margin:10px 0"><button id="sdFile" class="primary">Download file</button><button id="sdQR">QR code</button><button id="sdLink">Copy link</button></div>' +
+    '<p class="small muted">File: <code>' + esc(stageDefFileName(st)) + '</code>. QR uses the existing <code>SSQ1</code> chunked format. Copy link builds a <code>#stagedef=…</code> hash URL; the payload stays after <code>#</code> and is never sent to a server. The diagram thumbnail is dropped automatically if it would make the QR or link too large.</p>' +
+    '<div class="btnrow dlgfoot"><button id="sdClose">Close</button></div>');
+  $("sdFile").onclick = function(){ exportStageDefFile(); };
+  $("sdQR").onclick = function(){ dlgClose("sdDlg"); openStageDefQR(); };
+  $("sdLink").onclick = function(){ copyStageDefLink(); };
+  $("sdClose").onclick = function(){ dlgClose("sdDlg"); };
+}
+
 /* ================= wiring ================= */
 document.addEventListener("DOMContentLoaded", function(){
   var act = document.querySelector("header .actions"), ex = $("btnExport");
@@ -3267,12 +3467,13 @@ document.addEventListener("DOMContentLoaded", function(){
   act.insertBefore(mk("btnLibrary", "Stage library", "Saved stages: search, tags, last used, add a copy to this match", openLibrary), $("btnAddFrom"));
   act.insertBefore(mk("btnProps", "Prop list", "Prop and target list for the setup crew (per stage and match totals)", openPropList), $("btnExample"));
   var row = $("stExport").parentNode;
-  row.insertBefore(mk("stLib", "Save to library", "Save this stage to the stage library", libSaveCurrent), $("stExport").nextSibling);
+  row.insertBefore(mk("stDef", "Export stage definition", "Hand this stage to the scoring app as a file, QR code or copy-link (stage data only)", openStageDef), $("stExport").nextSibling);
+  row.insertBefore(mk("stLib", "Save to library", "Save this stage to the stage library", libSaveCurrent), $("stDef").nextSibling);
   row.insertBefore(mk("stBay", "Bay…", "Pick a bay template for this stage, or save one", openBays), $("stLib").nextSibling);
   var st = document.createElement("style"); st.textContent = '.libtag{display:inline-block;background:#eef2f8;border:1px solid #c9d3e3;border-radius:9px;padding:0 6px;font-size:11px;margin:1px}.librecent{color:#a05a00;font-weight:600}.xdlg .dlgbox{width:min(960px,96vw)}table.plist{border-collapse:collapse;width:100%;font-size:13px}.plist th,.plist td{border:1px solid #dde2ea;padding:3px 6px}.plist .n{text-align:center}.plist .pgrp td{background:#f3ead4;font-weight:700}#qrBox svg{width:100%;height:auto;display:block}';
   document.head.appendChild(st);
   document.addEventListener("keydown", function(ev){ var d = document.querySelector(".xdlg:not([hidden])"); if(!d) return; ev.stopImmediatePropagation(); if(ev.key === "Escape"){ ev.preventDefault(); dlgClose(d.id); } }, true);
-  if(window.SSD){ SSD.lib = { load: libLoad, save: libSaveStage, importText: libImportText, open: openLibrary, lastUsed: libLastUsed }; SSD.props = { counts: propCounts, html: propListHTML, csv: propListCSV, doc: propListDoc, open: openPropList }; SSD.bays = { load: baysLoad, save: baysSave, fromStage: bayFromStage, apply: applyBay, clear: clearBay, outside: itemsOutsideBay, open: openBays }; SSD.qr = { codes: qrMatchCodes, open: openQR }; }
+  if(window.SSD){ SSD.lib = { load: libLoad, save: libSaveStage, importText: libImportText, open: openLibrary, lastUsed: libLastUsed }; SSD.props = { counts: propCounts, html: propListHTML, csv: propListCSV, doc: propListDoc, open: openPropList }; SSD.bays = { load: baysLoad, save: baysSave, fromStage: bayFromStage, apply: applyBay, clear: clearBay, outside: itemsOutsideBay, open: openBays }; SSD.qr = { codes: qrMatchCodes, open: openQR }; SSD.exportMatch = matchExportObject; SSD.exportStage = stageExportObject; SSD.readStagesFile = readStagesFile; SSD.stageDef = { build: buildStageDef, fileName: stageDefFileName, qr: stageDefQR, link: stageDefLink, pack: packBytesD, unpack: unpackBytesD, encodeQR: qrEncodeObject, counts: stageDefTargetCounts, roundsNote: stageDefRoundsNote, rules: stageDefRules, open: openStageDef, exportFile: exportStageDefFile, copyLink: copyStageDefLink, limits: { qrMax: STAGEDEF_QR_MAX, linkMax: STAGEDEF_LINK_MAX, linkHard: STAGEDEF_LINK_HARD } }; }
 });
 </script>
 </body>

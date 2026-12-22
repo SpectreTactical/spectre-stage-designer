@@ -11,3 +11,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check index.html matches spectre-stage-designer.html
         run: bash scripts/check-html-sync.sh
+      - name: Stage definition export tests
+        run: |
+          google-chrome --version || google-chrome-stable --version
+          node scripts/test-stagedef.js
