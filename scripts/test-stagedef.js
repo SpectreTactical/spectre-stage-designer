@@ -11,7 +11,6 @@ const path = require("path");
 const ROOT = path.resolve(__dirname, "..");
 const HTML = path.join(ROOT, "index.html");
 const PORT = 8766;
-const DEBUG_PORT = 9223;
 
 function fail(msg) {
   console.error("FAIL: " + msg);
@@ -31,6 +30,10 @@ function chromePath() {
     process.env.CHROME_PATH,
     "google-chrome",
     "google-chrome-stable",
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
     "chromium",
     "chromium-browser"
   ].filter(Boolean);
@@ -65,6 +68,13 @@ async function waitFor(fn, label, tries) {
     await wait(100);
   }
   throw new Error("Timed out waiting for " + label + (last ? ": " + last.message : ""));
+}
+
+function readDebugPort(userData) {
+  const file = path.join(userData, "DevToolsActivePort");
+  if (!fs.existsSync(file)) return null;
+  const port = parseInt(String(fs.readFileSync(file, "utf8")).split(/\r?\n/)[0], 10);
+  return port > 0 ? port : null;
 }
 
 class CDP {
@@ -124,23 +134,32 @@ async function main() {
   await new Promise((r) => server.listen(PORT, "127.0.0.1", r));
 
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), "ssd-stagedef-"));
+  let chromeErr = "";
+  let chromeExit = null;
   const chrome = spawn(chromePath(), [
     "--headless=new",
     "--disable-gpu",
     "--no-sandbox",
     "--disable-dev-shm-usage",
-    "--remote-debugging-port=" + DEBUG_PORT,
+    "--remote-debugging-address=127.0.0.1",
+    "--remote-debugging-port=0",
     "--user-data-dir=" + userData,
     "about:blank"
-  ], { stdio: "ignore" });
+  ], { stdio: ["ignore", "ignore", "pipe"] });
+  chrome.stderr.on("data", (chunk) => { chromeErr += chunk.toString(); });
+  chrome.on("exit", (code, signal) => { chromeExit = code == null ? signal : code; });
 
   let cdp;
   try {
-    const version = await waitFor(() => getJSON("http://127.0.0.1:" + DEBUG_PORT + "/json/version"), "Chrome debugger");
+    const debugPort = await waitFor(() => {
+      if (chromeExit != null) throw new Error("Chrome exited before the debugger started (" + chromeExit + "): " + chromeErr.trim());
+      return readDebugPort(userData);
+    }, "Chrome debug port", 300);
+    await waitFor(() => getJSON("http://127.0.0.1:" + debugPort + "/json/version"), "Chrome debugger", 300);
     const page = await waitFor(async () => {
-      const tabs = await getJSON("http://127.0.0.1:" + DEBUG_PORT + "/json/list");
+      const tabs = await getJSON("http://127.0.0.1:" + debugPort + "/json/list");
       return tabs.find((t) => t.type === "page" && t.webSocketDebuggerUrl);
-    }, "Chrome page");
+    }, "Chrome page", 100);
     cdp = new CDP(page.webSocketDebuggerUrl);
     await cdp.connect();
     await cdp.send("Runtime.enable");
